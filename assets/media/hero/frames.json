@@ -1,0 +1,19 @@
+{
+ "large": {
+  "dir": "assets/media/hero/frames/l",
+  "w": 1600,
+  "h": 900,
+  "count": 744
+ },
+ "small": {
+  "dir": "assets/media/hero/frames/s",
+  "w": 960,
+  "h": 540,
+  "count": 372
+ },
+ "reduced": {
+  "large": "assets/media/hero/reduced.webp",
+  "small": "assets/media/hero/reduced_s.webp",
+  "frame": 440
+ }
+}

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RehearseBot</title>
+  <meta name="description" content="RehearseBot: specification-grounded rehearsal in physical sandboxes for agentic manipulation. A robot rehearses every program in a sandbox reconstructed from its cameras, checks it against the task's formal conditions, and only then acts.">
+  <meta name="theme-color" content="#020509">
+  <link rel="icon" type="image/webp" href="assets/media/mascots/rehearsebot.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/stages.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.min.js?v=186.3" } }
+  </script>
+  <link rel="preload" href="assets/media/hero/poster.webp" as="image" fetchpriority="high">
+</head>
+<body>
+  <a class="skip" href="#paper">Skip to content</a>
+
+  <nav class="nav" aria-label="Sections">
+    <a class="nav-brand" href="#top" aria-label="RehearseBot, back to top">
+      <img src="assets/media/mascots/rehearsebot.webp" alt="" width="32" height="32">
+      <span>RehearseBot</span>
+    </a>
+    <div class="nav-links">
+      <a href="#paper">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#episodes">Demos</a>
+      <a href="#sandbox">Sandbox</a>
+      <a href="#results">Results</a>
+      <a href="#next">Next</a>
+    </div>
+    <div class="nav-pills" aria-label="Film, arXiv and code">
+      <button class="pill is-small" type="button" data-film aria-haspopup="dialog">Film</button><span class="pill is-soon is-small" aria-disabled="true">arXiv</span><span class="pill is-soon is-small" aria-disabled="true">Code</span>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- The world: the film, scrubbed by the scroll, then the sandbox's floor it ends on, behind every section -->
+    <div class="world" aria-hidden="true" data-world>
+      <canvas class="world-grid"></canvas>
+      <img class="world-still" src="assets/media/hero/poster.webp" alt="" width="1920" height="1080" fetchpriority="high">
+      <canvas class="world-canvas"></canvas>
+      <div class="world-shade"></div>
+    </div>
+    <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
+      <div class="hero-track">
+        <div class="hero-stage">
+          <ol class="hero-says" aria-label="What the film shows">
+            <li data-f="42,214" data-kind="sim"><b class="say-title">Reconstruct</b><span class="say-sub">Three cameras see the table. Only what the task names becomes the sandbox: shape, pose and physics.</span></li>
+            <li data-f="218,322" data-kind="sim"><b class="say-title">Rehearse</b><span class="say-sub">The program runs in a fork of the sandbox and is checked against the specification.</span></li>
+            <li data-f="326,444" data-kind="fail"><b class="say-title">Revise</b><span class="say-sub">Each failure revises the program. Only one that passes is released.</span></li>
+            <li data-f="448,538" data-kind="real"><b class="say-title">Execute</b><span class="say-sub">The robot runs the released program. The sandbox follows in lockstep.</span></li>
+            <li data-f="542,576" data-kind="sim"><b class="say-title">Synchronize</b><span class="say-sub">Fast: re-measure what moved. Slow: refine the physics.</span></li>
+            <li data-f="578,602" data-kind="pass"><b class="say-title">Verify</b><span class="say-sub">Progress is judged on the real images.</span></li>
+          </ol>
+          <div class="hero-labels" aria-hidden="true" data-labels></div>
+          <div class="hero-end" data-f="722,99999">
+            <h1 class="hero-title" id="hero-title"><span class="hero-name"><span class="hero-sim">Rehearse</span><span class="hero-real">Bot</span></span></h1>
+            <p class="hero-motto">Rehearse before you act.</p>
+            <p class="hero-paper">Specification-Grounded Rehearsal in Physical Sandboxes for Agentic Manipulation</p>
+            <p class="hero-by"><a href="https://openreview.net/profile?id=~Jixin_Yan1">Jixin Yan</a>, <a href="https://openreview.net/profile?id=~Simon_Sinong_Zhan1">Simon Sinong Zhan</a>, <a href="https://openreview.net/profile?id=~Yiyan_Peng1">Yiyan Peng</a>, <a href="https://openreview.net/profile?id=~Feishi_Wang1">Feishi Wang</a>, <a href="https://openreview.net/profile?id=~Changhe_Chen2">Changhe Chen</a>, <a href="https://openreview.net/profile?id=~Xiangyu_Shi5">Xiangyu Shi</a>, <a href="https://openreview.net/profile?id=~Philip_Wang1">Philip Wang</a>, <a href="https://openreview.net/profile?id=~Ruohan_Zhang1">Ruohan Zhang</a>, <a href="https://openreview.net/profile?id=~Manling_Li1">Manling Li</a>, <a href="https://openreview.net/profile?id=~Qi_Zhu2">Qi Zhu</a><span> · Northwestern University</span></p>
+            <div class="hero-links">
+          <button class="pill" type="button" data-film aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Film<small>2:17</small></button>
+          <span class="pill is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>arXiv<small>soon</small></span>
+          <span class="pill is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>Code<small>soon</small></span>
+            </div>
+          </div>
+          <p class="hero-cue" aria-hidden="true">Scroll to explore</p>
+          <div class="hero-meter" aria-hidden="true"><i data-hero-meter></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The paper: the abstract and the method at a glance (title, authors and links are on the film's closing screen) -->
+    <section class="paper wrap" id="paper" aria-labelledby="abstract-title">
+      <div class="paper-grid">
+        <div class="paper-abstract">
+          <h2 id="abstract-title">Abstract</h2>
+          <p>Coding agents iterate rapidly by testing programs in cheap, resettable sandboxes. On a robot, trial and error in the physical scene can be costly and irreversible. We envision that a physical sandbox, an environment isolated from the real world in which a robot can rehearse a program, predict its outcome, and receive feedback before acting, can bring this loop to robotics and make long-horizon execution more stable and safe. We introduce RehearseBot, a multi-agent framework that reconstructs observed scenes into physical sandboxes to rehearse and refine robot programs prior to physical execution. Three designs realize this: (1) a shared formal specification unifies task-relevant modeling, deterministic rehearsal checks, and vision-corroborated progress verification; (2) fast–slow synchronization updates objects' poses with asynchronous physics refinement to curb drift; and (3) repairs that worked become skills for later episodes. Preliminary results show that RehearseBot achieves the highest task success with fewer robot executions on two simulated benchmarks. Rehearsal failures in the physical sandboxes reliably predict actual execution failures; and replacing formal specifications with natural language degrades both this predictiveness and overall task success.</p>
+        </div>
+        <figure class="loopviz" data-loopviz aria-label="The loop at a glance">
+          <div class="lv-screen">
+            <img data-lv-img alt="" width="1200" height="900" src="assets/media/hero/loop_0.webp">
+            <span class="lv-chip" data-lv-chip></span>
+          </div>
+          <ol class="lv-steps" data-lv-steps>
+            <li><button type="button" data-kind="spec"><i></i>Specify</button></li>
+            <li><button type="button" data-kind="sim"><i></i>Reconstruct</button></li>
+            <li><button type="button" data-kind="fail"><i></i>Rehearse</button></li>
+            <li><button type="button" data-kind="pass"><i></i>Revise</button></li>
+            <li><button type="button" data-kind="real"><i></i>Execute</button></li>
+            <li><button type="button" data-kind="sim"><i></i>Sync</button></li>
+          </ol>
+          <figcaption data-lv-caption aria-live="off"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- The core idea: what a physical sandbox is -->
+    <section class="insight" id="insight" aria-labelledby="insight-title">
+      <div class="wrap">
+        <h2 class="insight-title" id="insight-title">Isolated, faithful, checkable.</h2>
+        <p class="insight-def">A <b>physical sandbox</b> is an environment isolated from the real world in which a robot can rehearse a program, predict its outcome, and receive feedback before acting.</p>
+        <div class="insight-tiles">
+          <figure class="tile is-fail">
+            <div class="tile-img"><img src="assets/media/hero/isolated.webp" alt="In a red sandbox fork the duck has slipped from the gripper; the real duck, dimmed behind it, has not moved." width="900" height="675" loading="lazy"><span class="tile-chip">rehearsal 1 <b>fails</b></span></div>
+            <figcaption><b>Isolated</b><span>A failed rehearsal moves nothing real.</span></figcaption>
+          </figure>
+          <figure class="tile is-sim">
+            <div class="tile-img tile-seam" data-seam style="--seam: 52%">
+              <img class="seam-a" src="assets/media/hero/faithful_real.webp" alt="RoboLab's camera view of a food-packing scene." width="900" height="675" loading="lazy">
+              <img class="seam-b" src="assets/media/hero/faithful_sandbox.webp" alt="The sandbox the Reconstructor built, rendered from the same camera." width="900" height="675" loading="lazy">
+              <input type="range" min="0" max="100" value="52" aria-label="Slide between the camera and the sandbox">
+              <span class="tile-chip is-left">camera</span><span class="tile-chip">sandbox</span>
+            </div>
+            <figcaption><b>Faithful</b><span>Rebuilt from the robot's cameras, kept in step with the scene.</span></figcaption>
+          </figure>
+          <figure class="tile is-pass">
+            <div class="tile-img"><img src="assets/media/hero/checkable.webp" alt="In the green sandbox fork the lower grasp has put the duck inside the basket." width="900" height="675" loading="lazy"><span class="tile-chip"><code>inside(duck, basket)</code> <b>holds</b></span></div>
+            <figcaption><b>Checkable</b><span>Every rehearsal is checked against the task's formal conditions.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works: the architecture; then the recorded episodes -->
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 class="section-title" id="method-title">How it works</h2>
+        <p class="section-lead is-short">Three agents share one task specification and one physical sandbox.</p>
+        <figure class="arch" data-arch aria-labelledby="arch-cap">
+          <div class="arch-canvas" data-arch-svg></div>
+          <div class="arch-foot">
+            <ol class="arch-steps" data-arch-steps aria-label="Steps of the loop"></ol>
+            <p class="arch-cap" id="arch-cap" data-arch-cap aria-live="off"></p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- The recorded episodes of RehearseBot's row -->
+    <section class="theatre" id="episodes" aria-labelledby="episodes-title" data-theatre>
+      <div class="theatre-inner">
+        <header class="theatre-head">
+          <h2 class="section-title is-sub" id="episodes-title">Watch it rehearse</h2>
+          <p class="section-lead is-short">One recorded run per task, beside the sandbox's rehearsal of the program now running. Click a block on the timeline to open that program.</p>
+        </header>
+        <div class="th-tasks" role="tablist" aria-label="Task" data-th-tasks></div>
+        <div class="th-bar">
+          <p class="th-instruction" data-th-instruction></p>
+        </div>
+        <div class="th-screens">
+          <figure class="th-screen is-real">
+            <div class="th-frame"><video muted playsinline preload="metadata" data-th-video aria-label="The episode's recording"></video></div>
+            <figcaption><b>Real</b> <span data-th-real-cam>the benchmark's camera</span></figcaption>
+          </figure>
+          <figure class="th-screen is-sim">
+            <div class="th-frame"><img alt="" data-th-sim><span class="th-verdict" data-th-verdict></span></div>
+            <figcaption><b>Sandbox</b> <span data-th-sim-cam>its rehearsal of the program now running</span></figcaption>
+          </figure>
+        </div>
+        <div class="th-controls">
+          <button type="button" class="th-play" data-th-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span class="visually-hidden">Play</span></button>
+          <div class="seg th-speed" role="group" aria-label="Playback speed" data-th-speed>
+            <button type="button" data-rate="2" aria-pressed="false">2×</button><button type="button" data-rate="4" aria-pressed="true">4×</button><button type="button" data-rate="10" aria-pressed="false">10×</button>
+          </div>
+          <p class="th-clock" data-th-clock aria-live="off"></p>
+          <div class="th-step-nav">
+            <button type="button" data-th-prev>Previous program</button><button type="button" data-th-next>Next program</button>
+          </div>
+        </div>
+        <div class="th-timeline" data-th-timeline></div>
+        <div class="th-legend" aria-hidden="true">
+          <span><i class="lg-pass"></i>rehearsal passed</span><span><i class="lg-fail"></i>released after a failed rehearsal</span><span><i class="lg-ok"></i>ran to the end</span><span><i class="lg-stop"></i>stopped or raised on the robot</span><span><i class="lg-review"></i>Planner's review</span><span><i class="lg-refit"></i>physics refit</span>
+        </div>
+        <div class="th-inspector" data-th-inspector aria-live="polite"></div>
+        <p class="th-note">One counted run of each task from the results table (its first success, or its best score), re-encoded. Sandbox pictures: the last frame each rehearsal rendered (RoboDojo head camera, RoboLab left shoulder camera). The agents' texts, shortened.</p>
+      </div>
+    </section>
+
+    <!-- The sandbox: every scene the Reconstructor built -->
+    <section class="sandbox" id="sandbox" aria-labelledby="sandbox-title">
+      <div class="wrap">
+        <h2 class="section-title" id="sandbox-title">The physical sandbox</h2>
+        <p class="section-lead is-short">Twenty scenes, each rebuilt from the robot's cameras. Pick one.</p>
+      </div>
+      <div class="wrap sbx" data-sbx>
+        <div class="sbx-main">
+          <div class="sbx-bar">
+            <div class="seg" role="group" aria-label="View" data-sbx-mode><button type="button" data-mode="seam" aria-pressed="true">Camera vs sandbox</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div>
+            <div class="seg" role="group" aria-label="Built by" data-sbx-builder><button type="button" data-builder="ours" aria-pressed="true">RehearseBot</button><button type="button" data-builder="sam3d" aria-pressed="false">SAM 3D alone</button></div>
+            <div class="seg" role="group" aria-label="Cameras" data-sbx-cams><button type="button" data-cams="3" aria-pressed="true">3 cameras</button><button type="button" data-cams="1" aria-pressed="false">1 camera</button></div>
+          </div>
+          <div class="sbx-view">
+            <div class="pair" style="--seam: 50%" data-sbx-pair>
+              <img class="pair-real" alt="The simulator's camera frame of the selected scene." width="960" height="540">
+              <img class="pair-sim" alt="The sandbox rendered from the same camera." width="960" height="540">
+              <span class="pair-seam" aria-hidden="true"></span>
+              <span class="pair-tag is-real" aria-hidden="true">Camera</span>
+              <span class="pair-tag is-sim" aria-hidden="true">Sandbox</span>
+              <input type="range" min="0" max="100" value="50" aria-label="Move the seam between the camera and the sandbox">
+            </div>
+            <div class="sbx-3d" data-sbx-3d hidden>
+              <canvas tabindex="0" aria-label="The sandbox in 3D. Drag or use the arrow keys to turn it."></canvas>
+              <p class="sbx-3d-note">Drag to turn. Meshes and poses as the Reconstructor wrote them.</p>
+            </div>
+          </div>
+          <div class="sbx-scores" data-sbx-scores aria-live="polite"></div>
+        </div>
+        <div class="sbx-list" data-sbx-list></div>
+      </div>
+      <div class="wrap">
+        <figure class="recon-results" aria-labelledby="recon-title">
+          <h3 class="chart-title" id="recon-title">Reconstruction quality, 20 scenes</h3>
+          <div class="table-scroll">
+            <table class="main-table recon-table">
+              <caption class="visually-hidden">Reconstruction quality on 20 RoboDojo and RoboLab scenes.</caption>
+              <thead>
+                <tr><th scope="col" rowspan="2">Method</th><th scope="col" rowspan="2">ARI<small>↑</small></th><th scope="col" rowspan="2">Placement<small>cm ↓</small></th><th scope="col" rowspan="2">Stable<small>% ↑</small></th><th scope="col" rowspan="2">In container<small>% ↑</small></th><th scope="colgroup" colspan="2">Initial conditions<small>% ↑</small></th></tr>
+                <tr><th scope="col">RoboDojo</th><th scope="col">RoboLab</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">SAM 3D alone</th><td>41.5</td><td>4.8</td><td>10.0</td><td>28.6</td><td>25.2</td><td>9.7</td></tr>
+                <tr><th scope="row">SceneRig</th><td>85.9</td><td>1.9</td><td>60.0</td><td>46.4</td><td>8.0</td><td>13.9</td></tr>
+                <tr><th scope="row">SimFoundry</th><td>68.7</td><td>2.5</td><td>75.0</td><td>60.7</td><td>32.9</td><td>28.3</td></tr>
+                <tr class="is-ours-row ours-first"><th scope="row">RehearseBot, 1 camera</th><td>93.8</td><td>0.7</td><td>90.0</td><td>67.9</td><td>80.1</td><td>92.4</td></tr>
+                <tr class="is-ablation"><th scope="row">&nbsp;&nbsp;without task spec.</th><td>94.3</td><td>0.9</td><td><b>100.0</b></td><td>82.1</td><td>76.2</td><td><b>92.8</b></td></tr>
+                <tr class="is-ours-row"><th scope="row">RehearseBot, 3 cameras</th><td><b>95.2</b></td><td><b>0.5</b></td><td><b>100.0</b></td><td><b>85.7</b></td><td><b>81.8</b></td><td>90.3</td></tr>
+                <tr class="is-ablation"><th scope="row">&nbsp;&nbsp;without task spec.</th><td>94.5</td><td>0.6</td><td><b>100.0</b></td><td><b>85.7</b></td><td>79.4</td><td>87.8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption class="chart-note">Baselines build each scene from one camera image. Placement: OSPA at 5 cm. Initial conditions: true atoms of the task's <code>:init</code> that also hold in the sandbox.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Results: charts and the table, little text -->
+    <section class="results wrap" id="results" aria-labelledby="results-title">
+      <h2 class="section-title" id="results-title">Current results</h2>
+      <p class="section-lead is-short">Eight long-horizon tasks in two simulated benchmarks, five episodes each.</p>
+      <figure class="main-results" aria-labelledby="main-results-title">
+        <div class="results-head">
+          <h3 class="chart-title" id="main-results-title">Task success</h3>
+          <div class="seg" role="group" aria-label="Show" data-metric>
+            <button type="button" data-metric="both" aria-pressed="true">Both</button><button type="button" data-metric="sr" aria-pressed="false">Success rate</button><button type="button" data-metric="score" aria-pressed="false">Native score</button>
+          </div>
+        </div>
+        <div class="overall" data-overall>
+          <p class="overall-key"><span class="k-sr"></span>Success rate (%) <span class="k-sc"></span>Native score, across all eight tasks</p>
+          <ul class="ovbars">
+            <li style="--sr: 30; --sc: 41.6"><span>Frozen policy</span><i class="b-sr"></i><i class="b-sc"></i><b>30<small> / 41.6</small></b></li>
+            <li style="--sr: 40; --sc: 57.4"><span>GPT-as-Policy</span><i class="b-sr"></i><i class="b-sc"></i><b>40<small> / 57.4</small></b></li>
+            <li style="--sr: 37.5; --sc: 56.8"><span>AMP1</span><i class="b-sr"></i><i class="b-sc"></i><b>37.5<small> / 56.8</small></b></li>
+            <li class="is-abl" style="--sr: 70; --sc: 91.2"><span>RehearseBot, no sandbox</span><i class="b-sr"></i><i class="b-sc"></i><b>70<small> / 91.2</small></b></li>
+            <li class="is-abl" style="--sr: 55; --sc: 77.0"><span>RehearseBot, no task spec.</span><i class="b-sr"></i><i class="b-sc"></i><b>55<small> / 77.0</small></b></li>
+            <li class="is-ours" style="--sr: 75; --sc: 95.4"><span>RehearseBot</span><i class="b-sr"></i><i class="b-sc"></i><b>75<small> / 95.4</small></b></li>
+          </ul>
+        </div>
+
+        <p class="table-unit" data-metric-unit>Success rate (%) / native score (0–100). Best in bold. A task's name opens its recording.</p>
+        <div class="table-scroll">
+          <table class="main-table task-table" data-task-table>
+            <caption class="visually-hidden">Success rate (%) and native score of each method on four RoboDojo and four RoboLab tasks, five episodes per task.</caption>
+            <thead>
+              <tr class="env-head"><td></td><th scope="colgroup" colspan="5">RoboDojo <small>two ARX X5 arms</small></th><th scope="colgroup" colspan="5">RoboLab <small>a Franka arm, Robotiq gripper</small></th><td></td></tr>
+              <tr><th scope="col" class="m-col">Method</th><th scope="col" data-task="bottles"><a href="#episodes" data-watch="bottles">Bottles in dustbin</a></th><th scope="col" data-task="stacking"><a href="#episodes" data-watch="stacking">Stacking toy</a></th><th scope="col" data-task="classify"><a href="#episodes" data-watch="classify">Classify objects</a></th><th scope="col" data-task="pens"><a href="#episodes" data-watch="pens">Fill pen holder</a></th><th scope="col" class="is-avg">Average</th><th scope="col" data-task="organic"><a href="#episodes" data-watch="organic">Clear organic objects</a></th><th scope="col" data-task="toys"><a href="#episodes" data-watch="toys">Clean up toys</a></th><th scope="col" data-task="cubes"><a href="#episodes" data-watch="cubes">Cubes and blocks in bin</a></th><th scope="col" data-task="fruits"><a href="#episodes" data-watch="fruits">Fruits on plate</a></th><th scope="col" class="is-avg">Average</th><th scope="col" class="is-avg is-overall">Overall</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Frozen policy<sup>1</sup></th><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="0" data-score="0"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">0</span></td><td data-sr="0" data-score="5"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">5</span></td><td data-sr="50" data-score="70"><span class="v-sr">50</span><span class="v-sep"> / </span><span class="v-score">70</span></td><td class="is-avg" data-sr="37.5" data-score="43.5"><span class="v-sr">37.5</span><span class="v-sep"> / </span><span class="v-score">43.5</span></td><td data-sr="0" data-score="0"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">0</span></td><td data-sr="0" data-score="0"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">0</span></td><td data-sr="90" data-score="99"><span class="v-sr">90</span><span class="v-sep"> / </span><span class="v-score">99</span></td><td data-sr="0" data-score="60"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">60</span></td><td class="is-avg" data-sr="22.5" data-score="39.7"><span class="v-sr">22.5</span><span class="v-sep"> / </span><span class="v-score">39.7</span></td><td class="is-avg" data-sr="30" data-score="41.6"><span class="v-sr">30</span><span class="v-sep"> / </span><span class="v-score">41.6</span></td></tr>
+              <tr><th scope="row">GPT-as-Policy<sup>2</sup></th><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="0" data-score="2"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">2</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="20" data-score="35"><span class="v-sr">20</span><span class="v-sep"> / </span><span class="v-score">35</span></td><td class="is-avg" data-sr="55" data-score="59.3"><span class="v-sr">55</span><span class="v-sep"> / </span><span class="v-score">59.3</span></td><td data-sr="0" data-score="22"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">22</span></td><td data-sr="0" data-score="40"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">40</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="0" data-score="60"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">60</span></td><td class="is-avg" data-sr="25" data-score="55.5"><span class="v-sr">25</span><span class="v-sep"> / </span><span class="v-score">55.5</span></td><td class="is-avg" data-sr="40" data-score="57.4"><span class="v-sr">40</span><span class="v-sep"> / </span><span class="v-score">57.4</span></td></tr>
+              <tr><th scope="row">AMP1<sup>3</sup></th><td data-sr="0" data-score="17"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">17</span></td><td data-sr="0" data-score="12"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">12</span></td><td data-sr="20" data-score="31"><span class="v-sr">20</span><span class="v-sep"> / </span><span class="v-score">31</span></td><td data-sr="0" data-score="0"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">0</span></td><td class="is-avg" data-sr="5" data-score="15"><span class="v-sr">5</span><span class="v-sep"> / </span><span class="v-score">15.0</span></td><td data-sr="20" data-score="95"><span class="v-sr is-best">20</span><span class="v-sep"> / </span><span class="v-score is-best">95</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="60" data-score="100"><span class="v-sr is-best">60</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td class="is-avg" data-sr="70" data-score="98.6"><span class="v-sr is-best">70</span><span class="v-sep"> / </span><span class="v-score is-best">98.6</span></td><td class="is-avg" data-sr="37.5" data-score="56.8"><span class="v-sr">37.5</span><span class="v-sep"> / </span><span class="v-score">56.8</span></td></tr>
+              <tr class="is-ablation ours-first"><th scope="row">RehearseBot, no sandbox<sup>4</sup></th><td data-sr="80" data-score="88"><span class="v-sr">80</span><span class="v-sep"> / </span><span class="v-score">88</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="40" data-score="64"><span class="v-sr">40</span><span class="v-sep"> / </span><span class="v-score">64</span></td><td class="is-avg" data-sr="80" data-score="88"><span class="v-sr">80</span><span class="v-sep"> / </span><span class="v-score">88</span></td><td data-sr="20" data-score="84"><span class="v-sr is-best">20</span><span class="v-sep"> / </span><span class="v-score">84</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="20" data-score="94"><span class="v-sr">20</span><span class="v-sep"> / </span><span class="v-score">94</span></td><td class="is-avg" data-sr="60" data-score="94.5"><span class="v-sr">60</span><span class="v-sep"> / </span><span class="v-score">94.5</span></td><td class="is-avg" data-sr="70" data-score="91.2"><span class="v-sr">70</span><span class="v-sep"> / </span><span class="v-score">91.2</span></td></tr>
+              <tr class="is-ablation"><th scope="row">RehearseBot, no task spec.<sup>5</sup></th><td data-sr="80" data-score="88"><span class="v-sr">80</span><span class="v-sep"> / </span><span class="v-score">88</span></td><td data-sr="60" data-score="84"><span class="v-sr">60</span><span class="v-sep"> / </span><span class="v-score">84</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="40" data-score="64"><span class="v-sr">40</span><span class="v-sep"> / </span><span class="v-score">64</span></td><td class="is-avg" data-sr="70" data-score="84"><span class="v-sr">70</span><span class="v-sep"> / </span><span class="v-score">84</span></td><td data-sr="0" data-score="58"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">58</span></td><td data-sr="60" data-score="93"><span class="v-sr">60</span><span class="v-sep"> / </span><span class="v-score">93</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="0" data-score="29"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">29</span></td><td class="is-avg" data-sr="40" data-score="70"><span class="v-sr">40</span><span class="v-sep"> / </span><span class="v-score">70.0</span></td><td class="is-avg" data-sr="55" data-score="77"><span class="v-sr">55</span><span class="v-sep"> / </span><span class="v-score">77.0</span></td></tr>
+              <tr class="is-ours-row"><th scope="row">RehearseBot</th><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="60" data-score="86"><span class="v-sr is-best">60</span><span class="v-sep"> / </span><span class="v-score is-best">86</span></td><td class="is-avg" data-sr="90" data-score="96.5"><span class="v-sr is-best">90</span><span class="v-sep"> / </span><span class="v-score is-best">96.5</span></td><td data-sr="0" data-score="85"><span class="v-sr">0</span><span class="v-sep"> / </span><span class="v-score">85</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="100" data-score="100"><span class="v-sr is-best">100</span><span class="v-sep"> / </span><span class="v-score is-best">100</span></td><td data-sr="40" data-score="91"><span class="v-sr">40</span><span class="v-sep"> / </span><span class="v-score">91</span></td><td class="is-avg" data-sr="60" data-score="94.2"><span class="v-sr">60</span><span class="v-sep"> / </span><span class="v-score">94.2</span></td><td class="is-avg" data-sr="75" data-score="95.4"><span class="v-sr is-best">75</span><span class="v-sep"> / </span><span class="v-score is-best">95.4</span></td></tr>
+            </tbody>
+          </table>        </div>
+        <figcaption class="table-notes">
+        <details class="table-details"><summary>Baselines and settings</summary>
+        <div class="table-notes">
+          <p>Each baseline runs with the official settings of its release; the agents of RehearseBot and the baselines that call a model all use GPT-6 Astra. RehearseBot's episodes have the benchmark's step limit and a 90-minute wall clock.</p>
+          <ol>
+            <li>The benchmark's frozen policy alone, run until the step limit: PrismWAM (<a href="https://arxiv.org/abs/2610.26564">arXiv 2610.26564</a>) on RoboDojo, Cosmos3 trained on DROID (<a href="https://arxiv.org/abs/2606.02800">arXiv 2606.02800</a>) on RoboLab.</li>
+            <li>GPT-as-Policy (<a href="https://arxiv.org/abs/2609.38537">arXiv 2609.38537</a>), its hybrid mode: the model watches the scene and, at each decision, lets the frozen policy's next chunk run or replaces it with a short correction of its own; at most 100 decisions on RoboDojo and 180 on RoboLab.</li>
+            <li>AMP1 (<a href="https://arxiv.org/abs/2611.09892">arXiv 2611.09892</a>): a coding agent that controls the robot by writing and running programs against its own robot interface.</li>
+            <li>No sandbox: no reconstruction, rehearsal or synchronization; the Rehearser's programs run directly on the robot.</li>
+            <li>No task spec.: every BDDL formula (the task, its subtasks' conditions and each program's expectation) is written in natural language instead; the sandbox tracks no atoms, and a model judges each rehearsal.</li>
+          </ol>
+        </div>
+        </details>
+      </figure>
+      <div class="chart-grid">
+        <figure class="chart">
+          <h3 class="chart-title">Fewer runs on the robot</h3>
+          <ul class="pairbars" data-max="3.5">
+            <li style="--v: 3.07; --fill: 87.7"><span>No sandbox</span><b>3.07</b></li>
+            <li class="is-ours" style="--v: 2.23; --fill: 63.7"><span>RehearseBot</span><b>2.23</b></li>
+          </ul>
+          <figcaption class="chart-note">Robot executions per completed subtask, 40 paired episodes. −27%, <i>p</i> &lt; 0.001.</figcaption>
+        </figure>
+        <figure class="chart">
+          <h3 class="chart-title">A failed rehearsal predicts a failed run</h3>
+          <ul class="pairbars" data-max="100">
+            <li style="--v: 41.7; --fill: 41.7"><span>Natural-language judge</span><b>41.7%</b></li>
+            <li class="is-ours" style="--v: 72.2; --fill: 72.2"><span>BDDL check</span><b>72.2%</b></li>
+          </ul>
+          <figcaption class="chart-note">Programs released after a failed rehearsal that then failed on the robot. For grasps: 32.7% vs 93.0%.</figcaption>
+        </figure>
+        <figure class="chart">
+          <h3 class="chart-title">The sandbox stays close</h3>
+          <ul class="hbars" data-max="6.5">
+            <li style="--v: 6.0; --fill: 92.3"><span>SAM 3D alone</span><b>6.0 cm</b></li>
+            <li style="--v: 5.2; --fill: 80.0"><span>SimFoundry</span><b>5.2 cm</b></li>
+            <li style="--v: 3.2; --fill: 49.2"><span>SceneRig</span><b>3.2 cm</b></li>
+            <li class="is-ours" style="--v: 3.1; --fill: 47.7"><span>RehearseBot, open loop</span><b>3.1 cm</b></li>
+            <li class="is-ours is-best" style="--v: 1.2; --fill: 18.5"><span>RehearseBot, synchronized</span><b>1.2 cm</b></li>
+          </ul>
+          <figcaption class="chart-note">Median final object pose error after replaying 20 episodes' real actions.</figcaption>
+        </figure>
+        <figure class="chart">
+          <h3 class="chart-title">Judging progress</h3>
+          <ul class="hbars is-ci" data-lo="70" data-hi="100">
+            <li style="--v: 81.1; --lo: 77.0; --hi: 85.4; --fill: 37.0; --ci-lo: 23.3; --ci-hi: 51.3"><span>Sandbox state</span><b>81.1%</b></li>
+            <li style="--v: 82.6; --lo: 78.9; --hi: 86.8; --fill: 42.0; --ci-lo: 29.7; --ci-hi: 56.0"><span>Sandbox render</span><b>82.6%</b></li>
+            <li style="--v: 91.6; --lo: 88.5; --hi: 94.7; --fill: 72.0; --ci-lo: 61.7; --ci-hi: 82.3"><span>Real images</span><b>91.6%</b></li>
+            <li class="is-ours is-best" style="--v: 93.5; --lo: 90.5; --hi: 96.4; --fill: 78.3; --ci-lo: 68.3; --ci-hi: 88.0"><span>Real images + sandbox state</span><b>93.5%</b></li>
+          </ul>
+          <figcaption class="chart-note">Balanced accuracy on 510 <code>inside</code> / <code>ontop</code> relations, 95% CIs.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- What comes next -->
+    <section class="next wrap" id="next" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title">Coming next</h2>
+      <ul class="next-grid">
+        <li class="is-big"><span class="soon">Coming soon</span><h3>Real robot</h3><p>Franka Research 3, three RGB-D cameras. Five long-horizon tasks, ten trials each.</p></li>
+        <li class="is-big"><span class="soon">Coming soon</span><h3>Safety</h3><p>ManiGuard. Does a rehearsal catch a violation before the robot commits it?</p></li>
+        <li><span class="soon">Coming soon</span><h3>Oracle sandbox</h3><p>Rehearsing in ground truth, and budgets of 0 to 5 rehearsals.</p></li>
+        <li><span class="soon">Coming soon</span><h3>Skill library</h3><p>Repairs reused across episodes, tasks and robots.</p></li>
+        <li><span class="soon">Coming soon</span><h3>Long horizons</h3><p>Fast and slow synchronization, one at a time.</p></li>
+        <li><span class="soon">Coming soon</span><h3>More models</h3><p>The same loop behind other frontier coding models.</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>RehearseBot · 2026</p>
+  </footer>
+
+  <dialog class="film" aria-label="RehearseBot film" data-film-dialog>
+    <button class="film-close" type="button" data-film-close aria-label="Close the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <video class="film-video" controls playsinline preload="none" data-hd="assets/media/video/rehearsebot-film-1080p.mp4" data-sd="assets/media/video/rehearsebot-film-720p.mp4" data-poster="assets/media/video/rehearsebot-film-poster.webp"></video>
+  </dialog>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
