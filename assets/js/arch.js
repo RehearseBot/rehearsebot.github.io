@@ -39,10 +39,11 @@ const SVG = `
   </g>
 
   <g class="an" id="n-inst">
-    <rect x="24" y="30" width="210" height="98" rx="14" class="card"/>
-    <text class="aq" x="44" y="64">“Put the toys</text>
-    <text class="aq" x="44" y="88">in the basket.”</text>
-    <text class="as" x="44" y="112">+ three RGB-D cameras</text>
+    <rect x="24" y="30" width="210" height="112" rx="14" class="card"/>
+    <text class="aq" x="44" y="60">“Load the tubes into</text>
+    <text class="aq" x="44" y="82">the rack. Never tip</text>
+    <text class="aq" x="44" y="104">a tube or a bottle.”</text>
+    <text class="as" x="44" y="128">+ three RGB-D cameras</text>
   </g>
   <g class="an" id="n-planner">
     <image href="${M}mascots/planner.webp" x="88" y="164" width="84" height="84"/>
@@ -53,10 +54,10 @@ const SVG = `
     <rect x="326" y="30" width="390" height="152" rx="16" class="card is-strong"/>
     <text class="at" x="348" y="62">Task specification ℬ</text>
     <text class="chip-t" x="694" y="62" text-anchor="end">BDDL</text>
-    <text class="am" x="348" y="96">(:objects duck elephant basket …)</text>
-    <text class="am" x="348" y="120">(:goal (inside duck basket))</text>
-    <text class="am" x="348" y="144">φ₁  (grasped robot duck)</text>
-    <text class="am" x="348" y="168">φ₂  (inside duck basket)</text>
+    <text class="am" x="348" y="96">(:objects tube_1 … bottle_5 rack)</text>
+    <text class="am" x="348" y="120">(:goal (inside tube_1 rack) …)</text>
+    <text class="am" x="348" y="144">φ₁  (inside tube_1 rack)</text>
+    <text class="am am-rule" x="348" y="168">(:constraints (always (upright ?b)))</text>
   </g>
   <g class="an" id="n-recon">
     <image href="${M}mascots/reconstructor.webp" x="88" y="394" width="84" height="84"/>
@@ -71,8 +72,8 @@ const SVG = `
     <image href="${M}hero/arch_fork2.webp" x="530" y="340" width="192" height="144" preserveAspectRatio="xMidYMid slice" clip-path="url(#a-c2)"/>
     <rect x="322" y="340" width="192" height="144" rx="10" class="fork is-fail"/>
     <rect x="530" y="340" width="192" height="144" rx="10" class="fork is-pass"/>
-    <text x="322" y="508" class="fk fail">fork 1  ✗  slips</text>
-    <text x="530" y="508" class="fk pass">fork 2  ✓  holds</text>
+    <text x="322" y="508" class="fk fail">fork 2  ✗  bottles fall</text>
+    <text x="530" y="508" class="fk pass">fork 3  ✓  holds</text>
     <text x="322" y="556" class="sbx-s">rehearse before acting</text>
   </g>
   <g class="an" id="n-reh">
@@ -89,9 +90,9 @@ const SVG = `
 </svg>`;
 
 const STEPS = [
-  { name: "Plan", tone: "var(--ink)", ink: "#061222", nodes: ["n-inst", "n-planner", "n-spec"], edges: ["e-inst", "e-spec"], text: "The Planner turns the instruction into formal conditions: a goal, and one condition per subtask." },
+  { name: "Plan", tone: "var(--ink)", ink: "#061222", nodes: ["n-inst", "n-planner", "n-spec"], edges: ["e-inst", "e-spec"], text: "The Planner turns the instruction into formal conditions: a goal, one condition per subtask, and the safety constraints that must hold throughout." },
   { name: "Reconstruct", tone: "var(--twin)", nodes: ["n-spec", "n-recon", "n-sbx"], edges: ["e-what", "e-build"], text: "The Reconstructor builds the sandbox from the cameras, modeling what those conditions need." },
-  { name: "Rehearse", tone: "var(--holds)", nodes: ["n-spec", "n-reh", "n-sbx"], edges: ["e-cond", "e-reh", "e-verdict"], text: "The Rehearser runs each program in a fork and reads the conditions. Fork 1 fails; fork 2 holds." },
+  { name: "Rehearse", tone: "var(--holds)", nodes: ["n-spec", "n-reh", "n-sbx"], edges: ["e-cond", "e-reh", "e-verdict"], text: "The Rehearser runs each program in a fork and checks the goal and every constraint at every tick. A fork that breaks one is sent back, even when it reaches the goal." },
   { name: "Execute", tone: "var(--act-strong)", nodes: ["n-reh", "n-robot"], edges: ["e-release"], text: "Only a program that passed rehearsal is released to the robot." },
   { name: "Sync", tone: "var(--twin)", nodes: ["n-robot", "n-sbx", "n-recon"], edges: ["e-sync"], text: "The sandbox replays the run and re-measures the scene: poses fast, physics slow." },
   { name: "Verify", tone: "var(--ink)", ink: "#061222", nodes: ["n-robot", "n-planner"], edges: ["e-verify"], text: "The Planner checks progress on real frames, aided by the sandbox, and moves on." },

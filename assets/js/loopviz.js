@@ -2,10 +2,10 @@
 // while on screen; a moment's name jumps there.
 
 const STEPS = [
-  { img: "loop_0", chip: "(:goal (inside duck basket))", text: "The Planner writes the task as formal conditions." },
+  { img: "loop_0", chip: "(always (upright ?b))", text: "The Planner writes the task as formal conditions: the goal, and what must never happen." },
   { img: "loop_1", chip: "", text: "The Reconstructor rebuilds the scene from the cameras as a physical sandbox." },
-  { img: "loop_2", chip: "inside(duck, basket)   ✗", text: "The Rehearser tries its program in a fork of the sandbox. The duck slips." },
-  { img: "loop_3", chip: "inside(duck, basket)   ✓", text: "Revised and rehearsed again, until the conditions hold." },
+  { img: "loop_2", chip: "goal ✓   upright ✗", text: "The Rehearser tries its program in a fork of the sandbox. The tube reaches the rack, but the bottles fall: rejected." },
+  { img: "loop_3", chip: "inside(tube_1, rack)   ✓", text: "Revised and rehearsed again, until the goal and every constraint hold." },
   { img: "loop_4", chip: "", text: "Only then does the real robot run the program." },
   { img: "loop_5", chip: "", text: "The sandbox is synchronized with what really happened. On to the next subtask." },
 ];

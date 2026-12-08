@@ -50,15 +50,16 @@
       <div class="hero-track">
         <div class="hero-stage">
           <ol class="hero-says" aria-label="What the film shows">
-            <li data-f="42,214" data-kind="sim"><b class="say-title">Reconstruct</b><span class="say-sub">Three cameras see the table. Only what the task names becomes the sandbox: shape, pose and physics.</span></li>
-            <li data-f="218,322" data-kind="sim"><b class="say-title">Rehearse</b><span class="say-sub">The program runs in a fork of the sandbox and is checked against the specification.</span></li>
-            <li data-f="326,444" data-kind="fail"><b class="say-title">Revise</b><span class="say-sub">Each failure revises the program. Only one that passes is released.</span></li>
-            <li data-f="448,538" data-kind="real"><b class="say-title">Execute</b><span class="say-sub">The robot runs the released program. The sandbox follows in lockstep.</span></li>
-            <li data-f="542,576" data-kind="sim"><b class="say-title">Synchronize</b><span class="say-sub">Fast: re-measure what moved. Slow: refine the physics.</span></li>
-            <li data-f="578,602" data-kind="pass"><b class="say-title">Verify</b><span class="say-sub">Progress is judged on the real images.</span></li>
+            <li data-f="42,214" data-kind="sim"><b class="say-title">Reconstruct</b><span class="say-sub">Three cameras see the bench. Only what the task names becomes the sandbox: shape, pose and physics.</span></li>
+            <li data-f="218,298" data-kind="sim"><b class="say-title">Rehearse</b><span class="say-sub">The program runs in a fork of the sandbox and is checked against the specification.</span></li>
+            <li data-f="302,338" data-kind="fail"><b class="say-title">Revise</b><span class="say-sub">Each failure revises the program. Only one that passes is released.</span></li>
+            <li data-f="342,402" data-kind="fail"><b class="say-title">Stay safe</b><span class="say-sub">The specification also says what must never happen. A rehearsal that breaks a rule is rejected, even when it reaches the goal.</span></li>
+            <li data-f="452,542" data-kind="real"><b class="say-title">Execute</b><span class="say-sub">The robot runs the released program. The sandbox follows in lockstep.</span></li>
+            <li data-f="546,582" data-kind="sim"><b class="say-title">Synchronize</b><span class="say-sub">Fast: re-measure what moved. Slow: refine the physics.</span></li>
+            <li data-f="584,606" data-kind="pass"><b class="say-title">Verify</b><span class="say-sub">Progress is judged on the real images.</span></li>
           </ol>
           <div class="hero-labels" aria-hidden="true" data-labels></div>
-          <div class="hero-end" data-f="722,99999">
+          <div class="hero-end" data-f="770,99999">
             <h1 class="hero-title" id="hero-title"><span class="hero-name"><span class="hero-sim">Rehearse</span><span class="hero-real">Bot</span></span></h1>
             <p class="hero-motto">Rehearse before you act.</p>
             <p class="hero-paper">Specification-Grounded Rehearsal in Physical Sandboxes for Agentic Manipulation</p>
@@ -107,7 +108,7 @@
         <p class="insight-def">A <b>physical sandbox</b> is an environment isolated from the real world in which a robot can rehearse a program, predict its outcome, and receive feedback before acting.</p>
         <div class="insight-tiles">
           <figure class="tile is-fail">
-            <div class="tile-img"><img src="assets/media/hero/isolated.webp" alt="In a red sandbox fork the duck has slipped from the gripper; the real duck, dimmed behind it, has not moved." width="900" height="675" loading="lazy"><span class="tile-chip">rehearsal 1 <b>fails</b></span></div>
+            <div class="tile-img"><img src="assets/media/hero/isolated.webp" alt="In a red sandbox fork the reagent bottles have fallen in a chain; the real bottles, dimmed behind them, still stand." width="900" height="675" loading="lazy"><span class="tile-chip">rehearsal 2 <b>rejected</b></span></div>
             <figcaption><b>Isolated</b><span>A failed rehearsal moves nothing real.</span></figcaption>
           </figure>
           <figure class="tile is-sim">
@@ -120,8 +121,8 @@
             <figcaption><b>Faithful</b><span>Rebuilt from the robot's cameras, kept in step with the scene.</span></figcaption>
           </figure>
           <figure class="tile is-pass">
-            <div class="tile-img"><img src="assets/media/hero/checkable.webp" alt="In the green sandbox fork the lower grasp has put the duck inside the basket." width="900" height="675" loading="lazy"><span class="tile-chip"><code>inside(duck, basket)</code> <b>holds</b></span></div>
-            <figcaption><b>Checkable</b><span>Every rehearsal is checked against the task's formal conditions.</span></figcaption>
+            <div class="tile-img"><img src="assets/media/hero/checkable.webp" alt="In a sandbox fork the tube has reached the rack while the reagent bottles lie fallen: the goal holds, a safety constraint does not." width="900" height="675" loading="lazy"><span class="tile-chip">goal ✓ · <code>always (upright ?b)</code> <b class="is-fail">✗</b></span></div>
+            <figcaption><b>Checkable</b><span>Every rehearsal is checked against the task's goal and its safety rules, at every tick.</span></figcaption>
           </figure>
         </div>
       </div>
@@ -339,7 +340,7 @@
       <h2 class="section-title" id="next-title">Coming next</h2>
       <ul class="next-grid">
         <li class="is-big"><span class="soon">Coming soon</span><h3>Real robot</h3><p>Franka Research 3, three RGB-D cameras. Five long-horizon tasks, ten trials each.</p></li>
-        <li class="is-big"><span class="soon">Coming soon</span><h3>Safety</h3><p>ManiGuard. Does a rehearsal catch a violation before the robot commits it?</p></li>
+        <li class="is-big"><span class="soon">Coming soon</span><h3>Safety</h3><p>Safety rules written into the specification and checked at every tick of a rehearsal. Next: how many violations they stop, on ManiGuard.</p></li>
         <li><span class="soon">Coming soon</span><h3>Oracle sandbox</h3><p>Rehearsing in ground truth, and budgets of 0 to 5 rehearsals.</p></li>
         <li><span class="soon">Coming soon</span><h3>Skill library</h3><p>Repairs reused across episodes, tasks and robots.</p></li>
         <li><span class="soon">Coming soon</span><h3>Long horizons</h3><p>Fast and slow synchronization, one at a time.</p></li>
