@@ -103,7 +103,7 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .arch, .film-head, .sbx, .recon-results, .chart, .next-grid li");
+  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .arch, .film-head, .sbx, .recon-results, .chart");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }

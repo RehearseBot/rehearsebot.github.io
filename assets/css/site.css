@@ -1133,22 +1133,6 @@ a.pill:hover { border-color: var(--ink-3); }
 .chart { margin: 0; padding: 24px 26px; border-radius: 18px; background: var(--panel); min-width: 0; }
 @media (max-width: 900px) { .chart-grid { grid-template-columns: minmax(0, 1fr); } .chart { padding: 20px 18px; } }
 
-/* Coming next: six tiles, one line each. */
-.next { margin-top: clamp(110px, 14vh, 170px); }
-.next-grid { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-.next-grid li { position: relative; padding: 22px 22px 24px; border-radius: 18px; background: var(--panel); min-width: 0; }
-.next-grid li.is-big { grid-column: span 2; padding: 30px 30px 32px; background: #0b0f15; color: #e9f0f7; }
-.next-grid h3 { margin: 14px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -0.012em; }
-.next-grid li.is-big h3 { font-size: clamp(28px, 3vw, 38px); color: #fff; }
-.next-grid p { margin: 8px 0 0; font-family: var(--display); font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-.next-grid li.is-big p { font-size: 17px; color: #b9c7d6; max-width: 40ch; }
-.soon { display: inline-flex; align-items: center; gap: 7px; font-family: var(--display); font-size: 12.5px; font-weight: 650; color: var(--act); }
-.soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent); }
-.next-grid li.is-big .soon { color: #f0a560; }
-:root[data-theme="dark"] .next-grid li.is-big { background: #142334; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .next-grid li.is-big { background: #142334; } }
-@media (max-width: 980px) { .next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .next-grid { grid-template-columns: minmax(0, 1fr); } .next-grid li.is-big { grid-column: auto; } }
 .footer { margin-top: clamp(110px, 14vh, 170px); }
 :root[data-theme="dark"] .loopviz { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); }
 /* The architecture's SVG: parts dim while another step is lit; lit edges march. */
@@ -1183,12 +1167,12 @@ a.pill:hover { border-color: var(--ink-3); }
 .sbx-list button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 /* One rise per block, the first time it comes into view. */
 .js-reveal .paper-grid, .js-reveal .insight-title, .js-reveal .insight-def, .js-reveal .tile, .js-reveal .arch, .js-reveal .film-head,
-.js-reveal .sbx, .js-reveal .recon-results, .js-reveal .chart, .js-reveal .next-grid li {
+.js-reveal .sbx, .js-reveal .recon-results, .js-reveal .chart {
   opacity: 0; transform: translateY(22px); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .js-reveal .is-in { opacity: 1 !important; transform: none !important; }
-.js-reveal .tile:nth-child(2), .js-reveal .chart:nth-child(2n), .js-reveal .next-grid li:nth-child(2) { transition-delay: 0.08s; }
-.js-reveal .tile:nth-child(3), .js-reveal .next-grid li:nth-child(3) { transition-delay: 0.16s; }
+.js-reveal .tile:nth-child(2), .js-reveal .chart:nth-child(2n) { transition-delay: 0.08s; }
+.js-reveal .tile:nth-child(3) { transition-delay: 0.16s; }
 
 /* The episode theatre, back in the method section's place (5 December 2026). */
 .theatre { margin-top: clamp(96px, 12vh, 140px); padding-top: 88px; }
@@ -1212,8 +1196,7 @@ body { background: transparent; }
 .insight, .theatre { background: transparent; background-image: none; }
 .nav { background: rgba(2, 5, 9, 0.6); border-bottom-color: rgba(255, 255, 255, 0.06); }
 .table-scroll, .recon-results .table-scroll { background: rgba(8, 15, 24, 0.82); border-color: rgba(255, 255, 255, 0.09); }
-.chart, .overall, .next-grid li, .arch, .tile-img, .loopviz, .sbx-view, .th-inspector > *, .acc-card { border: 1px solid rgba(255, 255, 255, 0.07); }
-.next-grid li.is-big { background: linear-gradient(160deg, rgba(31, 109, 176, 0.32), rgba(8, 15, 24, 0.86)); }
+.chart, .overall, .arch, .tile-img, .loopviz, .sbx-view, .th-inspector > *, .acc-card { border: 1px solid rgba(255, 255, 255, 0.07); }
 .section-title, .insight-title, .paper-title, .theatre .section-title { text-shadow: 0 2px 30px rgba(2, 5, 9, 0.7); }
 .paper-by a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); transition: border-color 0.2s, color 0.2s; }
 .paper-by a:hover { color: #fff; border-bottom-color: var(--twin); }

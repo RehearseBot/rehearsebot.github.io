@@ -63,7 +63,7 @@ export function initFx({ reducedMotion = false } = {}) {
 
   // Cards lit under the pointer (only where there is a hovering pointer).
   if (window.matchMedia("(hover: hover)").matches) {
-    for (const card of document.querySelectorAll(".chart, .overall, .next-grid li:not(.is-big)")) {
+    for (const card of document.querySelectorAll(".chart, .overall")) {
       card.classList.add("fx-spot");
       card.addEventListener("pointermove", (e) => {
         const r = card.getBoundingClientRect();
