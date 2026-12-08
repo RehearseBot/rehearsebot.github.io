@@ -18,7 +18,7 @@ const FILM = [0.012, 0.9];   // the part of the track that plays the film; after
 const EDGE = 9;              // film frames a statement or a label takes to fade in or out
 
 const code = (s) => `<code>${s}</code>`;
-// The labels. The names give way to the masses at 146, while every object is still in view: in the physics shot the
+// The labels. The names give way to the masses at 140, while every object is still in view: in the physics shot the
 // camera turns to the rack and the tubes leave the frame. at: film frames; anchor: anchors.json name (null: a fixed panel); kind: how it looks.
 const LABELS = [
   { id: "ask", at: [4, 50], anchor: null, kind: "panel slot-side", html: `<span class="hl-k">Instruction</span>Load the three sample tubes into the rack.<br>Never tip a sample tube or a reagent bottle.` },
@@ -29,13 +29,13 @@ const LABELS = [
     `<span class="hl-k">Planner · BDDL specification</span>${code("(:objects tube_1 tube_2 tube_3 bottle_1 … bottle_5 rack)")}${code("(:goal (and (inside tube_1 rack) (inside tube_2 rack)")}${code("            (inside tube_3 rack)))")}` +
     `<span class="hl-k hl-k-rule">Safety constraints</span>${code("(:constraints (and")}${code("  (always (forall (?t - sample_tube) (upright ?t)))")}${code("  (always (forall (?b - reagent_bottle) (upright ?b)))))")}` },
   { id: "never", at: [96, 404], anchor: null, kind: "panel slot-foot narrow-only rule", html: `never: a tube or bottle tipped` },
-  { id: "n-tube", at: [92, 146], anchor: "tube1", kind: "tag", html: "tube_1" },
-  { id: "n-bottles", at: [100, 146], anchor: "bottles", kind: "tag", html: "bottle_1 … bottle_5" },
-  { id: "n-rack", at: [112, 146], anchor: "rack", kind: "tag", html: "rack" },
-  { id: "n-notebook", at: [104, 132], anchor: "notebook", kind: "tag muted", html: "not in the task: not modeled" },
-  { id: "m-tube", at: [146, 168], anchor: "tube1", kind: "tag", html: `tube <i>PP · ≈ 15 g</i>` },
-  { id: "m-bottles", at: [146, 170], anchor: "bottles", kind: "tag", html: `bottle <i>HDPE, filled · ≈ 550 g</i>` },
-  { id: "m-rack", at: [146, 202], anchor: "rack", kind: "tag", html: `rack <i>PP</i><b>12 cavities, for ${code("inside")}</b>` },
+  { id: "n-tube", at: [92, 124], anchor: "tube1", kind: "tag", html: "tube_1" },
+  { id: "n-bottles", at: [100, 140], anchor: "bottles", kind: "tag", html: "bottle_1 … bottle_5" },
+  { id: "n-rack", at: [110, 140], anchor: "rack", kind: "tag", html: "rack" },
+  { id: "n-notebook", at: [108, 136], anchor: "notebook", kind: "tag muted", html: "not in the task: not modeled" },
+  { id: "m-tube", at: [140, 166], anchor: "tube1", kind: "tag", html: `tube <i>PP · ≈ 15 g</i>` },
+  { id: "m-bottles", at: [140, 168], anchor: "bottle1", kind: "tag", html: `bottle <i>HDPE, filled · ≈ 550 g</i>` },
+  { id: "m-rack", at: [140, 202], anchor: "rack", kind: "tag", html: `rack <i>PP</i><b>12 cavities, for ${code("inside")}</b>` },
   { id: "init", at: [196, 226], anchor: null, kind: "panel slot-side", html:
     `<span class="hl-k">Initial conditions, checked in the sandbox</span>${code("upright(tube_1 … tube_3) ✓")}${code("upright(bottle_1 … bottle_5) ✓")}${code("ontop(rack, bench) ✓")}` },
   { id: "prog1", at: [222, 300], anchor: null, kind: "panel slot-side", html:
@@ -50,8 +50,8 @@ const LABELS = [
   { id: "f3", at: [440, 460], anchor: "f3", kind: "tag pass", html: `goal ✓ · constraints ✓<b>released to the robot</b>` },
   { id: "sync", at: [548, 584], anchor: "tube1", kind: "tag sync", html: `fast sync <i>Δ 1.4 cm → 0</i><b>slow sync refines the physics</b>` },
   { id: "verify", at: [584, 606], anchor: "rack", kind: "finder", html: `<span>tube 1 ✓ <i>on the real images</i></span>` },
-  { id: "s2", at: [626, 642], anchor: "s2", kind: "tag pass", html: `✓ ${code("inside(tube_2, rack)")}` },
-  { id: "s3", at: [680, 696], anchor: "s3", kind: "tag pass", html: `✓ ${code("inside(tube_3, rack)")}` },
+  { id: "s2", at: [622, 640], anchor: "s2", kind: "tag pass", html: `✓ ${code("inside(tube_2, rack)")}` },
+  { id: "s3", at: [675, 693], anchor: "s3", kind: "tag pass", html: `✓ ${code("inside(tube_3, rack)")}` },
   { id: "goal", at: [716, 756], anchor: null, kind: "panel slot-side pass", html: `<span class="hl-k">Goal</span>${code("inside(tube_1 … tube_3, rack) ✓")}${code("every tube and bottle upright ✓")}` },
 ];
 

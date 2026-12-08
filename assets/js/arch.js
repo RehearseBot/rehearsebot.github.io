@@ -18,7 +18,7 @@ const SVG = `
   </defs>
 
   <g class="ae-all">
-    <path id="e-inst" class="ae ink" d="M129 128 L129 162"/>
+    <path id="e-inst" class="ae ink" d="M129 142 L129 162"/>
     <path id="e-spec" class="ae ink" d="M186 205 C 250 205 270 108 324 108"/>
     <path id="e-what" class="ae ink" d="M344 184 C 300 262 240 384 184 412"/>
     <path id="e-build" class="ae sim" d="M188 452 C 236 452 252 436 294 436"/>
@@ -40,10 +40,11 @@ const SVG = `
 
   <g class="an" id="n-inst">
     <rect x="24" y="30" width="210" height="112" rx="14" class="card"/>
-    <text class="aq" x="44" y="60">“Load the tubes into</text>
-    <text class="aq" x="44" y="82">the rack. Never tip</text>
-    <text class="aq" x="44" y="104">a tube or a bottle.”</text>
-    <text class="as" x="44" y="128">+ three RGB-D cameras</text>
+    <text class="aq" x="44" y="56">“Load the three sample</text>
+    <text class="aq" x="44" y="75">tubes into the rack.</text>
+    <text class="aq" x="44" y="94">Never tip a sample tube</text>
+    <text class="aq" x="44" y="113">or a reagent bottle.”</text>
+    <text class="as" x="44" y="132">+ three RGB-D cameras</text>
   </g>
   <g class="an" id="n-planner">
     <image href="${M}mascots/planner.webp" x="88" y="164" width="84" height="84"/>
