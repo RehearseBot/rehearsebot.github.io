@@ -12,11 +12,16 @@ export function initFx({ reducedMotion = false } = {}) {
   bar.className = "scroll-progress";
   bar.innerHTML = "<i></i>";
   document.body.append(bar);
-  let queued = false;
+  // the page's length is read when it changes, not on every scroll (a read after the film's writes forces a layout)
+  let queued = false, max = 0, shown = "";
+  const remax = () => { max = doc.scrollHeight - window.innerHeight; };
+  new ResizeObserver(remax).observe(document.body);
+  window.addEventListener("resize", remax);
+  remax();
   const progress = () => {
     queued = false;
-    const max = doc.scrollHeight - window.innerHeight;
-    bar.style.setProperty("--progress", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
+    const v = max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : "0";
+    if (v !== shown) { shown = v; bar.style.setProperty("--progress", v); }
   };
   window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   progress();

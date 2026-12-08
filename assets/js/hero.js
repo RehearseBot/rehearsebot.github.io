@@ -5,8 +5,10 @@
 // interest (anchors.json "poi"), which matters on a portrait phone. Over the film, one statement at a time names the
 // component on screen (data-f: its film frames), and HTML labels sit on the objects they name: every label has a film
 // frame range and an anchor whose screen position per frame Blender exported (anchors3.py), mapped through the same
-// crop. Frames load coarse to fine (every 32nd first); the nearest loaded frame stands in, and the labels follow the
-// frame actually drawn. The film ends on a grid running to the horizon; the page draws that grid live with the film's
+// crop. Frames load coarse to fine (every 32nd first) as compressed bytes and are decoded off the main thread, only
+// a short window of them around the shown frame and ahead in the scroll's direction (holding all 800 decoded, 8 MB
+// each, made the browser drop them and decode again on the main thread mid-scroll); the nearest decoded frame stands
+// in, and the labels follow the frame actually drawn. The film ends on a grid running to the horizon; the page draws that grid live with the film's
 // last camera (grid.js), and the canvas fades into it, so the backdrop of every section is the sandbox's floor.
 // Under reduced motion: one screen, the still of the fork row with the wordmark, no labels.
 
@@ -80,15 +82,26 @@ export async function initHero(root, { reducedMotion }) {
   const bandFits = () => !!manifest.band && window.innerWidth <= 760
     && window.innerWidth / Math.max(1, window.innerHeight) <= manifest.band.w / manifest.band.h;
   let band = !reducedMotion && bandFits();
-  let set, step, N, frames = [], gen = 0;
+  let set, step, N, blobs = [], gen = 0;
   const url = (i) => `${set.dir}/${String(i).padStart(4, "0")}.webp`;
+  // decoded frames: index -> ImageBitmap (or a decoded <img> where createImageBitmap is missing), at most CAP of them
+  const bitmaps = new Map(), decoding = new Set();
+  let CAP = 24, want = 0, dir = 1;
+  const AHEAD = 12, BEHIND = 4;              // the decode window: frames ahead in the scroll's direction, and behind
+  const release = (b) => { if (b.close) b.close(); else if (b.src) URL.revokeObjectURL(b.src); };
+  const decodeBlob = (b) => typeof createImageBitmap === "function" ? createImageBitmap(b)
+    : new Promise((ok, no) => { const img = new Image(); img.src = URL.createObjectURL(b); img.decode().then(() => ok(img), no); });
 
   let still = null;                            // reduced motion: the fork row
   function load() {
     set = band ? manifest.band : manifest.large;
     step = band ? manifest.band.step : 1;
     N = set.count;
-    frames = new Array(N).fill(null);
+    blobs = new Array(N).fill(null);
+    for (const b of bitmaps.values()) release(b);
+    bitmaps.clear(); decoding.clear();
+    // decoded frames kept: about 100 MB on a phone (the band), 200 MB on a wide screen, and always the decode window
+    CAP = Math.max(AHEAD + BEHIND + 4, Math.round((band ? 100e6 : 200e6) / (set.w * set.h * 4)));
     const g = ++gen;                           // a newer set ignores the older set's loads
     // Load order: 0, the last, then every 32nd, 16th, 8th, 4th, 2nd, then the rest; six at a time.
     const order = [];
@@ -99,10 +112,8 @@ export async function initHero(root, { reducedMotion }) {
     const pump = () => {
       if (g !== gen || next >= order.length) return;
       const i = order[next++];
-      const img = new Image();
-      img.decoding = "async";
-      img.src = url(i);
-      img.decode().then(() => { if (g === gen) { frames[i] = img; shown.k = -2; kick(); } }).catch(() => {}).finally(pump);
+      fetch(url(i), { priority: next <= 2 ? "high" : "low" }).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+        .then((b) => { if (g === gen) { blobs[i] = b; schedule(); } }).catch(() => {}).finally(pump);
     };
     for (let k = 0; k < 6; k++) pump();
   }
@@ -129,20 +140,65 @@ export async function initHero(root, { reducedMotion }) {
     for (const s of says) s.rect = rectOf(s.el.querySelector(".say-title")?.parentElement || s.el);
   };
 
+  // the decoded frame nearest to i (on a tie, the one the scroll is heading to)
   function nearest(i) {
-    if (frames[i]) return i;
-    for (let d = 1; d < N; d++) {
-      if (i - d >= 0 && frames[i - d]) return i - d;
-      if (i + d < N && frames[i + d]) return i + d;
+    let best = -1, bd = Infinity;
+    for (const k of bitmaps.keys()) {
+      const d = Math.abs(k - i) + ((k - i) * dir < 0 ? 0.5 : 0);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  }
+  // The frame loaded (as bytes) nearest to i, searching outward.
+  function nearestBlob(i) {
+    for (let d = 0; d < N; d++) {
+      if (i + d * dir >= 0 && i + d * dir < N && blobs[i + d * dir]) return i + d * dir;
+      if (i - d * dir >= 0 && i - d * dir < N && blobs[i - d * dir]) return i - d * dir;
     }
     return -1;
+  }
+  // Decode, two at a time, the frames the reader is about to see: the wanted one, then ahead in the scroll's direction
+  // (three times as far as behind it), within the window; when none of those has loaded, the nearest that has.
+  function schedule() {
+    if (reducedMotion) return;
+    const g = gen;
+    while (decoding.size < 2) {
+      let pick = -1;
+      for (let d = 0; d <= AHEAD && pick < 0; d++) {
+        for (const i of d <= BEHIND && d > 0 ? [want + d * dir, want - d * dir] : [want + d * dir]) {
+          if (i >= 0 && i < N && blobs[i] && !bitmaps.has(i) && !decoding.has(i)) { pick = i; break; }
+        }
+      }
+      if (pick < 0) {
+        const k = nearest(want), b = nearestBlob(want);
+        if (b >= 0 && !bitmaps.has(b) && !decoding.has(b) && (k < 0 || Math.abs(b - want) < Math.abs(k - want))) pick = b;
+      }
+      if (pick < 0) return;
+      const i = pick;
+      decoding.add(i);
+      decodeBlob(blobs[i]).then((bm) => {
+        if (g !== gen) { release(bm); return; }
+        bitmaps.set(i, bm);
+        // over the cap: drop the frames furthest from the wanted one (never the one on screen)
+        while (bitmaps.size > CAP) {
+          let far = -1, fd = -1;
+          for (const k of bitmaps.keys()) if (k !== shown.k && Math.abs(k - want) > fd) { fd = Math.abs(k - want); far = k; }
+          if (far < 0) break;
+          release(bitmaps.get(far)); bitmaps.delete(far);
+        }
+        kick();
+      }).catch(() => {}).finally(() => { decoding.delete(i); if (g === gen) schedule(); });
+    }
   }
 
   let dpr = 1, cssW = 0, cssH = 0;
   let shown = { k: -1, W: 0 };
   function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
     cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    // the canvas holds no more pixels than the film shows at this size (a finer canvas only upscales, at a cost on
+    // every frame): the screen's density, at most the film's pixels per CSS pixel of the cover crop
+    const filmPx = 1 / Math.max(cssW / A.w, cssH / A.h, 1e-6);
+    dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2, filmPx));
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     grid.size(); grid.draw(0);
@@ -169,11 +225,12 @@ export async function initHero(root, { reducedMotion }) {
 
   let ff = 0;                                   // the film frame the drawn picture belongs to
   function draw(p) {
-    const want = Math.round(clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1) / step);
-    const k = reducedMotion ? -3 : nearest(Math.min(N - 1, want));
+    const w = Math.min(N - 1, Math.round(clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1) / step));
+    if (!reducedMotion && w !== want) { dir = w > want ? 1 : -1; want = w; schedule(); }
+    const k = reducedMotion ? -3 : nearest(want);
     if (k === shown.k && canvas.width === shown.W && shown.gen === gen) return;
-    const img = reducedMotion ? still : frames[k];
-    if (!img || !img.complete || !img.naturalWidth) return;   // nothing to draw yet: the poster stays
+    const img = reducedMotion ? still : bitmaps.get(k);
+    if (!img || !img.width) return;   // nothing decoded yet: the poster stays
     ff = reducedMotion ? (manifest.reduced.frame ?? 446) : k * step;
     const c = crop(ff);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -218,16 +275,29 @@ export async function initHero(root, { reducedMotion }) {
       a = Math.round(a * 100) / 100;
       if (a !== l.a) { l.el.style.setProperty("--a", a); l.el.classList.toggle("is-on", a > 0); l.a = a; }
       if (a > 0 && l.anchor) {
-        l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        l.el.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+        put(l.el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+        put(l.el, "--dx", `${dx.toFixed(1)}px`);
         l.el.classList.toggle("is-below", below);
-        if (l.kind === "finder") l.el.style.setProperty("--fw", `${(0.21 * c.dw).toFixed(0)}px`);   // frames the rack
+        if (l.kind === "finder") put(l.el, "--fw", `${(0.21 * c.dw).toFixed(0)}px`);   // frames the rack
       }
     }
   }
 
+  // Style writes happen only when a value changes, on the element that uses it: a custom property set on the page's
+  // root restyled every element of the page on every scrolled frame.
+  const last = new WeakMap();
+  const put = (el, k, v) => {
+    if (!el) return;
+    let m = last.get(el);
+    if (!m) last.set(el, (m = {}));
+    if (m[k] === v) return;
+    m[k] = v;
+    if (k.startsWith("--")) el.style.setProperty(k, v); else el.style[k] = v;
+  };
+  const stage = root.querySelector(".hero-stage"), cue = root.querySelector(".hero-cue");
+
   // The shown progress eases toward the scroll's, so the film glides rather than steps.
-  let target = 0, cur = 0, raf = 0, shade = 0;
+  let target = 0, cur = 0, raf = 0, shade = 0, moved = false;
   function measure() {
     const r = track.getBoundingClientRect();
     const vh = window.innerHeight;
@@ -235,45 +305,49 @@ export async function initHero(root, { reducedMotion }) {
     // after the hero: darken the grid under the sections and let it drift slowly closer
     const past = vh - r.bottom;
     shade = clamp(past / (vh * 0.9));
-    doc.style.setProperty("--shade", shade.toFixed(3));
+    put(world, "--shade", shade.toFixed(3));
     const rest = Math.max(1, doc.scrollHeight - track.offsetHeight);
-    doc.style.setProperty("--depth", clamp(past / rest).toFixed(4));
+    put(world, "--depth", clamp(past / rest).toFixed(3));
     nav?.classList.toggle("is-over", r.bottom > (nav?.offsetHeight || 56));
   }
   function frame() {
     raf = 0;
+    if (moved) { moved = false; measure(); }   // read the scroll here, once a frame, before anything is written
     cur = reducedMotion ? target : cur + (target - cur) * 0.14;
     if (Math.abs(target - cur) < 0.0004) cur = target;
     const p = cur;
     // the film's frame for the statements: continuous, so they fade smoothly between drawn frames
     const fc = reducedMotion ? NF - 1 : clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1);
     const out = reducedMotion ? shade : smooth(FILM[1], 1, p);      // the canvas fades into the grid
-    canvas.style.opacity = (1 - out).toFixed(3);
-    root.style.setProperty("--cue", (1 - smooth(0, 0.012, p)).toFixed(3));
+    put(canvas, "opacity", (1 - out).toFixed(3));
+    put(cue, "--cue", (1 - smooth(0, 0.012, p)).toFixed(3));
     if (meter) {
-      meter.style.width = `${(clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * 100).toFixed(2)}%`;
-      meter.parentElement.style.opacity = (smooth(0, 0.012, p) * (1 - smooth(FILM[1] - 0.02, FILM[1], p))).toFixed(3);
+      put(meter, "transform", `scaleX(${clamp((p - FILM[0]) / (FILM[1] - FILM[0])).toFixed(4)})`);
+      put(meter.parentElement, "opacity", (smooth(0, 0.012, p) * (1 - smooth(FILM[1] - 0.02, FILM[1], p))).toFixed(3));
     }
     let say = 0;
     for (const s of says) {
       const a = reducedMotion ? (s.el.classList.contains("hero-end") ? 1 : 0)
         : Math.min(clamp((fc - s.at[0]) / EDGE), clamp((s.at[1] - fc) / EDGE));
-      s.el.style.setProperty("--a", a.toFixed(3));
+      put(s.el, "--a", a.toFixed(3));
       s.el.classList.toggle("is-on", a > 0.5);
       s.a = a;
       if (!s.el.classList.contains("hero-end")) say = Math.max(say, a);
     }
-    root.style.setProperty("--say", say.toFixed(3));
+    put(stage, "--say", say.toFixed(3));
     draw(p);
     drawLabels(ff, 1 - out);
     if (cur !== target) kick();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  const onScroll = () => { measure(); kick(); };
+  const onScroll = () => { moved = true; kick(); };
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => { size(); onScroll(); });
   document.fonts?.ready.then(() => { measureLabels(); kick(); });
+  // the web fonts load without holding up the page (where Google is unreachable they never come): when they do arrive,
+  // the labels change size, so measure them again
+  document.fonts?.addEventListener?.("loadingdone", () => { measureLabels(); shown.k = -2; kick(); });
   size();
   measure();
   cur = target;

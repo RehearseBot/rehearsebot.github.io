@@ -178,7 +178,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
   font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.82); animation: hero-bob 2.4s ease-in-out infinite; }
 @keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .hero-meter { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 2; background: rgba(255, 255, 255, 0.07); opacity: 0; }
-.hero-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6cb4f0, #f0943f); }
+.hero-meter i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, #6cb4f0, #f0943f); }
 /* The nav over the film: no sheet, white type. */
 .nav.is-over { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .nav.is-over .nav-brand, .nav.is-over .nav-links a { color: #fff; }

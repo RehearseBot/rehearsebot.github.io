@@ -9,7 +9,10 @@
   <link rel="icon" type="image/webp" href="assets/media/mascots/rehearsebot.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap" rel="stylesheet">
+  <!-- the fonts' stylesheet never holds up the first paint: where Google is unreachable the page shows at once in the
+       fallback faces -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap"></noscript>
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/stages.css">
   <script type="importmap">
@@ -84,7 +87,7 @@
         </div>
         <figure class="loopviz" data-loopviz aria-label="The loop at a glance">
           <div class="lv-screen">
-            <img data-lv-img alt="" width="1200" height="900" src="assets/media/hero/loop_0.webp">
+            <img data-lv-img alt="" width="1200" height="900" loading="lazy" decoding="async" src="assets/media/hero/loop_0.webp">
             <span class="lv-chip" data-lv-chip></span>
           </div>
           <ol class="lv-steps" data-lv-steps>
