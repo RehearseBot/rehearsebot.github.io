@@ -7,12 +7,9 @@
   <meta name="description" content="RehearseBot: specification-grounded rehearsal in physical sandboxes for agentic manipulation. A robot rehearses every program in a sandbox reconstructed from its cameras, checks it against the task's formal conditions, and only then acts.">
   <meta name="theme-color" content="#020509">
   <link rel="icon" type="image/webp" href="assets/media/mascots/rehearsebot.webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- the fonts' stylesheet never holds up the first paint: where Google is unreachable the page shows at once in the
-       fallback faces -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400&display=swap"></noscript>
+  <!-- the fonts are served with the page and swap in when they arrive (a preload of the title's face competed with the
+       stylesheets and put off the first paint by 0.25 s on a slow phone) -->
+  <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/stages.css">
   <script type="importmap">

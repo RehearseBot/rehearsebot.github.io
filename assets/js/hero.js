@@ -345,8 +345,7 @@ export async function initHero(root, { reducedMotion }) {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => { size(); onScroll(); });
   document.fonts?.ready.then(() => { measureLabels(); kick(); });
-  // the web fonts load without holding up the page (where Google is unreachable they never come): when they do arrive,
-  // the labels change size, so measure them again
+  // the fonts swap in without holding up the page: when they arrive the labels change size, so measure them again
   document.fonts?.addEventListener?.("loadingdone", () => { measureLabels(); shown.k = -2; kick(); });
   size();
   measure();

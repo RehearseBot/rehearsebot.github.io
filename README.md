@@ -7,7 +7,7 @@ This repository holds only the built page. The paper and the code are in prepara
 
 Third-party material on the page and its licences: the ARX X5 meshes from RoboDojo (MIT License); the Franka and
 Robotiq meshes from robosuite, example-robot-data and MuJoCo Menagerie; three.js (MIT License, `vendor/three/LICENSE`);
-the fonts Instrument Sans, Source Serif 4 and IBM Plex Mono (SIL Open Font License), loaded from Google Fonts; in the
+the fonts Instrument Sans, Source Serif 4 and IBM Plex Mono (SIL Open Font License, `assets/fonts/OFL-*.txt`), from Google Fonts and served with the page; in the
 film at the top, the Franka Research 3 and Franka Hand meshes from MuJoCo Menagerie (Apache License 2.0), the room
 lighting (the `lythwood_room` HDRI) from Poly Haven (CC0), and the lab props modelled in code, their labels set in
 DejaVu Sans (Bitstream Vera licence).
