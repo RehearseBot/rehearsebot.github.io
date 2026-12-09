@@ -19,6 +19,15 @@
 </head>
 <body>
   <a class="skip" href="#paper">Skip to content</a>
+  <!-- The loader, until the opening can play (hero.js adds .is-ready to <html>; the owner, 2026-12-09: "加载page的时候做个
+       loading的动画"). It hides itself after 9 s whatever happens (site.css), so the page is never held behind it. -->
+  <div class="loader" data-loader aria-hidden="true">
+    <div class="loader-in">
+      <img src="assets/media/mascots/rehearsebot.webp" alt="" width="192" height="192">
+      <span class="loader-name">RehearseBot</span>
+      <span class="loader-bar"><i></i></span>
+    </div>
+  </div>
 
   <nav class="nav" aria-label="Sections">
     <a class="nav-brand" href="#top" aria-label="RehearseBot, back to top">
@@ -48,6 +57,26 @@
     <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
       <div class="hero-track">
         <div class="hero-stage">
+          <!-- The page opens on a question and its answer (Prof. Qi Zhu's suggestion; the wording from the paper's abstract and
+               introduction, chosen by the owner, 2026-12-09), in four beats while the camera moves in on the bench: the first
+               line alone (a coding agent's tests tell it what failed); why a robot gets no such feedback (the owner: "code是可以
+               直接得到反馈，但partial observaility的robot不可以"); the question; the answer, handing over to the film's first
+               statement. Each after the first is written in word by word as the page scrolls. data-sv and data-words: screens of
+               scroll. Emphasis ("然后文字颜色要有强调，别都是白色"): k-twin blue for the sandbox and its feedback, k-act orange for
+               the real robot and its risk, the page's own colour code (--twin, --act). -->
+          <div class="hero-lead" data-sv="-1,0.75">
+            <p class="ask-open">Coding agents test every program <em class="k-twin">in a sandbox</em> before it runs, and each test tells them <em class="k-twin">exactly what failed</em>.</p>
+          </div>
+          <div class="hero-gap" data-sv="0.6,2.65">
+            <p class="ask-mid" data-words="0.8,2.0">On a robot, a program can run without an error and still <em class="k-act">miss the grasp</em>. With only a partial view of the scene, <em class="k-act">nothing tells it what failed</em>.</p>
+          </div>
+          <div class="hero-ask" data-sv="2.55,4.4">
+            <p class="ask-big" data-words="2.75,3.7">Can a robot do the same, when trial and error in the real world is <em class="k-act">costly and irreversible</em>?</p>
+          </div>
+          <div class="hero-answer" data-sv="4.35,6">
+            <p class="ask-big">Give it a <em class="k-twin">physical sandbox</em>.</p>
+            <p class="ask-lead" data-words="4.65,5.55">RehearseBot reconstructs the observed scene into a physical sandbox, rehearses each program there, <em class="k-twin">checks it against a formal task specification</em> and refines it, and only then <em class="k-act">runs it on the robot</em>.</p>
+          </div>
           <ol class="hero-says" aria-label="What the film shows">
             <li data-f="42,214" data-kind="sim"><b class="say-title">Reconstruct</b><span class="say-sub">Three cameras see the bench. Only what the task names becomes the sandbox: shape, pose and physics.</span></li>
             <li data-f="218,298" data-kind="sim"><b class="say-title">Rehearse</b><span class="say-sub">The program runs in a fork of the sandbox and is checked against the specification.</span></li>
@@ -72,7 +101,7 @@
           <span class="pill is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>Code<small>soon</small></span>
             </div>
           </div>
-          <p class="hero-cue" aria-hidden="true">Scroll to explore</p>
+          <p class="hero-cue" aria-hidden="true"><span>Scroll to explore</span></p>
           <div class="hero-meter" aria-hidden="true"><i data-hero-meter></i></div>
         </div>
       </div>

@@ -135,6 +135,23 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -0.012
    Over the film, one statement at a time (its bar's colour is the loop's state) and labels on the objects. */
 .world { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #020509; pointer-events: none; }
 .world-still, .world-canvas, .world-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The loader (hero.js adds .is-ready to <html> once the opening can play): the mascot, the name, and a hairline that
+   fills as the opening's frames arrive. It gives up by itself after 9 s (no script, a script that failed), so the page is
+   never held behind it; not shown with reduced motion. As it lifts, the scene settles in from slightly near. */
+.loader { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #020509;
+  transition: opacity 0.8s ease, visibility 0s linear 0.8s; animation: loader-giveup 0.6s ease 9s forwards; }
+.is-ready .loader { opacity: 0; visibility: hidden; animation: none; }
+@keyframes loader-giveup { to { opacity: 0; visibility: hidden; } }
+.loader-in { display: grid; justify-items: center; gap: 14px; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s ease; }
+.is-ready .loader-in { transform: translateY(-12px); opacity: 0; }
+.loader img { width: 76px; height: 76px; image-rendering: pixelated; animation: loader-float 2.4s ease-in-out infinite; }
+@keyframes loader-float { 50% { transform: translateY(-6px); } }
+.loader-name { font-family: var(--title); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.9); }
+.loader-bar { position: relative; width: 136px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.loader-bar i { position: absolute; inset: 0; background: #8fc8f5; transform-origin: 0 50%; transform: scaleX(var(--p, 0.04)); transition: transform 0.35s ease; }
+.world-still, .world-canvas { transition: transform 2.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+html:not(.is-ready) .world-still, html:not(.is-ready) .world-canvas { transform: scale(1.045); }
+@media (prefers-reduced-motion: reduce) { .loader { display: none; } }
 .world-still { object-fit: cover; object-position: 60% 50%; }
 .world.is-live .world-still { visibility: hidden; }
 .world-grid { transform: scale(calc(1 + var(--depth, 0) * 0.08)); transform-origin: 50% 56%; }
@@ -143,7 +160,10 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -0.012
   background: radial-gradient(120% 95% at 60% 58%, rgba(2, 5, 9, 0.5) 0%, rgba(2, 5, 9, 0.86) 72%), rgba(2, 5, 9, 0.18); }
 
 .hero { position: relative; margin-top: calc(-1 * var(--nav-h)); color: #fff; --a: 0; }
-.hero-track { position: relative; height: 1200svh; }
+/* --pre: the screens of scroll the opening question and answer take, playing film frames 0 to --pre-to (hero.js reads
+   both); the rest of the film keeps its old length: (1 - 0.0587) of the 11 screens it had, 0.0587 being frame 42's
+   progress (0.012 + 42/799 * 0.888); 9 screens on a phone. */
+.hero-track { --pre: 6.25; --pre-to: 42; position: relative; height: calc(1135.5svh + var(--pre) * 100svh); }
 .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .hero-stage::before { content: ""; position: absolute; inset: 0; opacity: calc(var(--say, 0) * 0.9); pointer-events: none;
   background: radial-gradient(70% 60% at 0% 100%, rgba(2, 5, 9, 0.72) 0%, rgba(2, 5, 9, 0.34) 50%, rgba(2, 5, 9, 0) 100%); }
@@ -171,6 +191,41 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -0.012
 .hero-end:not(.is-on) :is(a, button) { visibility: hidden; }
 .hero-paper { margin: clamp(22px, 3.4vh, 36px) 0 0; max-width: 32ch; font-family: var(--title); font-size: clamp(20px, 1.9vw, 30px); font-weight: 550; line-height: 1.18; letter-spacing: -0.015em; color: #fff; text-wrap: balance; text-shadow: 0 2px 24px rgba(2, 5, 9, 0.8); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+/* The opening question and its answer: large and centred over the bench, which the camera keeps moving in on; a veil
+   dims the scene while they are on and lifts as the film's first statement takes over. Each is read word by word as the
+   page scrolls: a word is faint until the scroll reaches it (hero.js sets --l). */
+.hero-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; opacity: var(--ask, 0); pointer-events: none;
+  background: radial-gradient(80% 75% at 50% 47%, rgba(2, 5, 9, 0.82), rgba(2, 5, 9, 0.64) 60%, rgba(2, 5, 9, 0.46) 100%); }
+.hero-lead, .hero-gap, .hero-ask, .hero-answer { position: absolute; z-index: 2; left: 0; right: 0; top: 47%; padding: 0 clamp(20px, 6vw, 120px); text-align: center;
+  opacity: var(--a, 0); transform: translateY(calc(-50% + (1 - var(--a, 0)) * 24px)); pointer-events: none; }
+.ask-big { margin: 0 auto; max-width: 19ch; font-family: var(--title); font-size: clamp(40px, 5.2vw, 92px); font-weight: 600; line-height: 1.02;
+  letter-spacing: -0.035em; color: #fff; text-wrap: balance; text-shadow: 0 6px 50px rgba(2, 5, 9, 0.7); }
+.hero-answer .ask-big { max-width: none; font-size: clamp(44px, 6.6vw, 116px); }
+.ask-lead { margin: 0 auto; max-width: 46ch; font-family: var(--title); font-size: clamp(18px, 1.75vw, 28px); font-weight: 450; line-height: 1.4;
+  letter-spacing: -0.01em; color: rgba(238, 244, 248, 0.86); text-wrap: balance; text-shadow: 0 2px 24px rgba(2, 5, 9, 0.85); }
+/* the first line alone, high in the dark above the bench, so the bottles stay clear under it */
+.hero-lead { top: 24%; }
+/* emphasis in the opening, in the page's colour code (the dark theme's --twin and --act, fixed here as the hero is dark
+   in either theme): blue for the sandbox and its feedback, orange for the real robot and its risk */
+.hero-stage em { font-style: normal; }
+.hero-stage .k-twin { color: #6cb4f0; }
+.hero-stage .k-act { color: #f0943f; }
+.hero-stage .k-plain { color: #fff; }
+/* the first line surfaces from the scene as the loader lifts: word by word, out of a blur, rising a little */
+.ask-open .wi { display: inline-block; opacity: 0; filter: blur(12px); transform: translateY(0.4em);
+  transition: opacity 1.1s ease, filter 1.3s cubic-bezier(0.2, 0.7, 0.2, 1), transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(0.5s + var(--i, 0) * 80ms); }
+.is-ready .ask-open .wi { opacity: 1; filter: blur(0); transform: none; }
+.hero-cue span { display: inline-block; opacity: 0; transition: opacity 1s ease 2.6s; }
+.is-ready .hero-cue span { opacity: 1; }
+.ask-open { margin: 0 auto; max-width: 28ch; font-family: var(--title); font-size: clamp(30px, 3.6vw, 60px); font-weight: 500; line-height: 1.12;
+  letter-spacing: -0.025em; color: rgba(255, 255, 255, 0.94); text-wrap: balance; text-shadow: 0 4px 40px rgba(2, 5, 9, 0.7); }
+.hero-answer .ask-lead { margin-top: clamp(16px, 2vw, 30px); }
+/* an unread word is not shown at all (a faint one looked muddy over the scene): each eases in and rises as it is read */
+/* why a robot gets no such feedback: between the first line and the question in size */
+.ask-mid { margin: 0 auto; max-width: 27ch; font-family: var(--title); font-size: clamp(28px, 3.4vw, 56px); font-weight: 550; line-height: 1.1;
+  letter-spacing: -0.03em; color: #fff; text-wrap: balance; text-shadow: 0 5px 44px rgba(2, 5, 9, 0.72); }
+.hero-gap .w, .hero-ask .w, .hero-answer .w { display: inline-block; opacity: var(--l, 0); transform: translateY(calc((1 - var(--l, 0)) * 0.18em)); }
 /* The closing screen, centred like the reference the owner chose (Real2Worlds2Real, 2026-12-09: "我prefer图片里的那种感觉"):
    the name, the motto, the paper, the authors in a row (no commas; the † on the corresponding author is a link to his
    email), one quiet line for the affiliation, then the links, the film's white. A soft shade behind keeps it readable. */
@@ -209,18 +264,25 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -0.012
 .nav.is-over .pill { color: #fff; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.22); }
 .nav.is-over .pill small { background: rgba(255, 255, 255, 0.1); color: #c7d2de; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-track { height: 100svh; }
-  .hero-cue, .hero-meter, .hero-says, .hero-labels { display: none; }
+  .hero-track { --pre: 0; --pre-to: 0; height: 100svh; }
+  .hero-cue, .hero-meter, .hero-says, .hero-labels, .hero-lead, .hero-gap, .hero-ask, .hero-answer { display: none; }
   .hero-cue { animation: none; }
 }
 @media (max-width: 760px) {
-  .hero-track { height: 1000svh; }
+  .hero-track { height: calc(947.2svh + var(--pre) * 100svh); }
   .hero-says li, .hero-end { left: 16px; right: 16px; top: auto; bottom: 88px; max-width: none; transform: translateX(calc((1 - var(--a, 0)) * -24px)); }
   .hero-stage::before { background: linear-gradient(0deg, rgba(2, 5, 9, 0.85) 0%, rgba(2, 5, 9, 0.4) 40%, rgba(2, 5, 9, 0) 62%); }
   .say-title { font-size: clamp(38px, 11vw, 56px); }
   .say-sub { font-size: 17px; }
   .hero-name { font-size: clamp(44px, 14.5vw, 84px); }
   .hero-motto { font-size: 20px; }
+  .hero-stage::after { background: linear-gradient(0deg, rgba(2, 5, 9, 0.9) 0%, rgba(2, 5, 9, 0.6) 50%, rgba(2, 5, 9, 0.25) 78%); }
+  .ask-open { font-size: clamp(24px, 6.8vw, 30px); }
+  .ask-mid { font-size: clamp(26px, 7.2vw, 32px); }
+  .hero-lead, .hero-gap, .hero-ask, .hero-answer { top: auto; bottom: 88px; padding: 0 18px; transform: translateY(calc((1 - var(--a, 0)) * 18px)); }
+  .ask-big { font-size: clamp(34px, 9.4vw, 46px); }
+  .hero-answer .ask-big { font-size: clamp(36px, 10vw, 50px); }
+  .ask-lead { font-size: 17px; }
   .hero-end { left: 0; right: 0; bottom: 32px; padding: 0 16px; transform: translateY(calc((1 - var(--a, 0)) * 16px)); }
   .hero-end .hero-name { font-size: clamp(44px, 14.5vw, 84px); }
   .hero-end .hero-motto { font-size: 18px; }

@@ -18,6 +18,7 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const FILM = [0.012, 0.9];   // the part of the track that plays the film; after it the canvas fades into the grid
 const EDGE = 9;              // film frames a statement or a label takes to fade in or out
+const ASK_EDGE = 0.3;        // screens of scroll the opening question or answer takes to fade in or out (eased)
 
 const code = (s) => `<code>${s}</code>`;
 // The labels. The names give way to the masses at 140, while every object is still in view: in the physics shot the
@@ -69,6 +70,61 @@ export async function initHero(root, { reducedMotion }) {
   const meter = root.querySelector("[data-hero-meter]");
   const layer = root.querySelector("[data-labels]");
   const says = [...root.querySelectorAll("[data-f]")].map((el) => ({ el, at: el.dataset.f.split(",").map(Number) }));
+  // The page opens on a question and its answer over the film's first frame (data-sv: the screens of scroll each one is
+  // on); the film plays after the track's --pre screens, at the pace it had before.
+  const asks = [...root.querySelectorAll("[data-sv]")].map((el) => ({ el, at: el.dataset.sv.split(",").map(Number) }));
+  const askEnd = Math.max(0, ...asks.map((q) => q.at[1]));
+  // An element's words, each in a span of class cls; a word inside an emphasis (<em class="k-twin">) keeps its class.
+  // Text right after a word with no space between (the full stop after an emphasis) joins that word, in its own colour,
+  // so a line never breaks before it.
+  const splitWords = (el, cls) => {
+    const words = [];
+    const nodes = [...el.childNodes];
+    el.textContent = "";
+    let glued = false;
+    for (const n of nodes) {
+      const k = n.nodeType === 1 ? n.className : "";
+      for (const part of n.textContent.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { el.append(" "); glued = false; continue; }
+        if (glued && words.length) {
+          const tail = document.createElement("span");
+          tail.className = k || "k-plain";
+          tail.textContent = part;
+          words[words.length - 1].append(tail);
+          continue;
+        }
+        glued = true;
+        const w = document.createElement("span");
+        w.className = k ? `${cls} ${k}` : cls;
+        w.textContent = part;
+        el.append(w);
+        words.push(w);
+      }
+    }
+    return words;
+  };
+  // ... and is read word by word as the page scrolls (data-words: the screens over which its words light up)
+  const reads = [...root.querySelectorAll("[data-words]")].map((el) => ({ el, at: el.dataset.words.split(",").map(Number), words: splitWords(el, "w") }));
+  // The loader (index.html [data-loader]; the owner, 2026-12-09: "加载page的时候做个loading的动画。之后加载出来这个coding
+  // agent的字从画面里浮现出来然后开始"). It stays until the opening can play: the first frame drawn, the film frames the
+  // opening scrubs (0 to --pre-to) loaded, the fonts in (2.5 s at most for them); at least 0.9 s from the page's start,
+  // so it never flashes, and at most 8 s. A reader sent to a section (a #), or past the opening, does not wait for it.
+  // Then .is-ready on <html>: the loader lifts, the scene settles and the first line surfaces word by word (site.css).
+  const loaderBar = document.querySelector("[data-loader] .loader-bar i");
+  for (const el of root.querySelectorAll(".ask-open")) splitWords(el, "wi").forEach((w, i) => w.style.setProperty("--i", i));
+  let isReady = false, fontsIn = false, drawn = false, openNeed = 1, openHave = 0;
+  const goReady = () => { if (!isReady) { isReady = true; doc.classList.add("is-ready"); } };
+  function checkReady() {
+    if (isReady) return;
+    if (loaderBar) loaderBar.style.setProperty("--p", ((Math.min(openHave, openNeed) + drawn + fontsIn) / (openNeed + 2)).toFixed(3));
+    if (drawn && fontsIn && openHave >= openNeed) setTimeout(goReady, Math.max(0, 900 - performance.now()));
+  }
+  setTimeout(goReady, 8000);
+  if (reducedMotion || location.hash.length > 1 || track.getBoundingClientRect().bottom < 0) goReady();
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2500))])
+    .then(() => { fontsIn = true; checkReady(); });
+
   const [manifest, A] = await Promise.all([
     fetch("assets/media/hero/frames.json").then((r) => r.json()),
     fetch("assets/media/hero/anchors.json").then((r) => r.json()),
@@ -107,17 +163,22 @@ export async function initHero(root, { reducedMotion }) {
     CAP = Math.max(AHEAD + BEHIND + 4, Math.round((band ? 100e6 : 200e6) / (set.w * set.h * 4)));
     const g = ++gen;                           // a newer set ignores the older set's loads
     if (!started) return;
-    // Load order: 0, the last, then every 32nd, 16th, 8th, 4th, 2nd, then the rest; six at a time.
+    // Load order: the opening's frames (0 to --pre-to) in order, as the reader reads over them slowly and the loader waits
+    // for them; then the last; then every 32nd, 16th, 8th, 4th, 2nd, then the rest; six at a time.
+    openNeed = Math.min(N, Math.floor(preTo / step) + 1);
+    openHave = 0;
     const order = [];
     const seen = new Set();
+    for (let i = 0; i < openNeed; i++) { seen.add(i); order.push(i); }
     for (const s of [N, 32, 16, 8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); }
-    if (!seen.has(N - 1)) order.splice(1, 0, N - 1);
+    if (!seen.has(N - 1)) order.splice(openNeed, 0, N - 1);
     let next = 0;
     const pump = () => {
       if (g !== gen || next >= order.length) return;
       const i = order[next++];
-      fetch(url(i), { priority: next <= 2 ? "high" : "low" }).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
-        .then((b) => { if (g === gen) { blobs[i] = b; schedule(); } }).catch(() => {}).finally(pump);
+      fetch(url(i), { priority: i < openNeed ? "high" : "low" }).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+        .then((b) => { if (g === gen) { blobs[i] = b; if (i < openNeed) { openHave++; checkReady(); } schedule(); } })
+        .catch(() => {}).finally(pump);
     };
     for (let k = 0; k < 6; k++) pump();
   }
@@ -197,7 +258,13 @@ export async function initHero(root, { reducedMotion }) {
 
   let dpr = 1, cssW = 0, cssH = 0;
   let shown = { k: -1, W: 0 };
+  // the opening: its screens (the track's --pre) play the film's frames 0 to --pre-to, slowly, under the question and
+  // the answer; past them the film keeps its old pace
+  let pre = 0, preTo = 0;
   function size() {
+    const cs = getComputedStyle(track);
+    pre = parseFloat(cs.getPropertyValue("--pre")) || 0;
+    preTo = parseFloat(cs.getPropertyValue("--pre-to")) || 0;
     cssW = canvas.clientWidth; cssH = canvas.clientHeight;
     // the canvas holds no more pixels than the film shows at this size (a finer canvas only upscales, at a cost on
     // every frame): the screen's density, at most the film's pixels per CSS pixel of the cover crop
@@ -243,7 +310,7 @@ export async function initHero(root, { reducedMotion }) {
       ctx.drawImage(img, (c.ox + set.x0[k] * f) * dpr, c.oy * dpr, set.w * f * dpr, c.dh * dpr);
     } else ctx.drawImage(img, c.ox * dpr, c.oy * dpr, c.dw * dpr, c.dh * dpr);
     shown = { k, W: canvas.width, gen };
-    if (!world.classList.contains("is-live")) world.classList.add("is-live");
+    if (!world.classList.contains("is-live")) { world.classList.add("is-live"); drawn = true; checkReady(); }
   }
 
   function drawLabels(f, alpha) {
@@ -302,14 +369,20 @@ export async function initHero(root, { reducedMotion }) {
 
   // The shown progress eases toward the scroll's, so the film glides rather than steps.
   let target = 0, cur = 0, raf = 0, shade = 0, moved = false;
+  let screens = 0, curS = 0;                    // the scroll in screens from the top, for the opening question and answer
   function measure() {
     const r = track.getBoundingClientRect();
     const vh = window.innerHeight;
-    target = clamp(-r.top / Math.max(1, track.offsetHeight - vh));
+    screens = -r.top / vh;
+    const D = (track.offsetHeight - vh) / vh;                    // the track's scroll, in screens
+    const pF = pre > 0 ? FILM[0] + (preTo / (NF - 1)) * (FILM[1] - FILM[0]) : 0;   // the progress the opening ends on
+    target = pre > 0 && screens < pre ? clamp(screens / pre) * pF
+      : clamp(pF + ((screens - pre) / Math.max(1e-6, D - pre)) * (1 - pF));
     // after the hero: darken the grid under the sections and let it drift slowly closer
     const past = vh - r.bottom;
     shade = clamp(past / (vh * 0.9));
     if (!started && !reducedMotion && past < vh * 1.5) { started = true; load(); }
+    if (r.bottom < 0) goReady();                // a reload far down the page: no waiting for the opening
     put(world, "--shade", shade.toFixed(3));
     const rest = Math.max(1, doc.scrollHeight - track.offsetHeight);
     put(world, "--depth", clamp(past / rest).toFixed(3));
@@ -320,13 +393,31 @@ export async function initHero(root, { reducedMotion }) {
     if (moved) { moved = false; measure(); }   // read the scroll here, once a frame, before anything is written
     cur = reducedMotion ? target : cur + (target - cur) * 0.14;
     if (Math.abs(target - cur) < 0.0004) cur = target;
+    curS = reducedMotion ? screens : curS + (screens - curS) * 0.14;
+    if (Math.abs(screens - curS) < 0.002) curS = screens;
+    for (const q of asks) {
+      const a = reducedMotion ? 0 : smooth(0, 1, Math.min(clamp((curS - q.at[0]) / ASK_EDGE), clamp((q.at[1] - curS) / ASK_EDGE)));
+      put(q.el, "--a", a.toFixed(3));
+      q.el.classList.toggle("is-on", a > 0.5);
+    }
+    // the veil stays on through the whole opening (no bright gap between the question and the answer) and lifts just after
+    // the answer has gone, as the film's first statement comes in; the film's labels wait under it
+    // lighter under the first line, so the page opens on the scene; full once the question is being read
+    const veil = reducedMotion || !asks.length ? 0
+      : smooth(0, 1, (askEnd + 0.12 - curS) / ASK_EDGE) * (0.55 + 0.45 * smooth(0.4, 0.8, curS));
+    put(stage, "--ask", veil.toFixed(3));
+    for (const r of reads) {
+      // a soft wave about three words wide, each word easing in, rather than one word switching on at a time
+      const span = (r.at[1] - r.at[0]) / r.words.length, ramp = span * 3;
+      r.words.forEach((w, i) => put(w, "--l", (reducedMotion ? 1 : smooth(0, 1, (curS - (r.at[0] + span * i)) / ramp)).toFixed(3)));
+    }
     const p = cur;
     // the film's frame for the statements: continuous, so they fade smoothly between drawn frames
     const fc = reducedMotion ? NF - 1 : clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1);
     const out = reducedMotion ? shade : smooth(FILM[1], 1, p);      // the canvas fades into the grid
     put(canvas, "opacity", (1 - out).toFixed(3));
     put(poster, "opacity", (1 - out).toFixed(3));   // the first frame, shown until one is drawn, fades with the film
-    put(cue, "--cue", (1 - smooth(0, 0.012, p)).toFixed(3));
+    put(cue, "--cue", (1 - smooth(0, pre > 0 ? 0.35 : 0.012, pre > 0 ? curS : p)).toFixed(3));   // gone a third of a screen in
     if (meter) {
       put(meter, "transform", `scaleX(${clamp((p - FILM[0]) / (FILM[1] - FILM[0])).toFixed(4)})`);
       put(meter.parentElement, "opacity", (smooth(0, 0.012, p) * (1 - smooth(FILM[1] - 0.02, FILM[1], p))).toFixed(3));
@@ -342,8 +433,8 @@ export async function initHero(root, { reducedMotion }) {
     }
     put(stage, "--say", say.toFixed(3));
     draw(p);
-    drawLabels(ff, 1 - out);
-    if (cur !== target) kick();
+    drawLabels(ff, (1 - out) * (1 - veil));
+    if (cur !== target || curS !== screens) kick();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   const onScroll = () => { moved = true; kick(); };
@@ -355,7 +446,7 @@ export async function initHero(root, { reducedMotion }) {
   document.fonts?.addEventListener?.("loadingdone", () => { measureLabels(); shown.k = -2; kick(); });
   size();
   measure();
-  cur = target;
+  cur = target; curS = screens;
   kick();
   return { kick };
 }
