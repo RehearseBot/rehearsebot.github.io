@@ -25,7 +25,17 @@ const start = (sel, file, method, margin) => {
     }
   }, margin);
 };
-start("[data-hero]", "./hero.js", "initHero", "0px");
+// The film starts at once wherever the reader lands: it also draws the world behind every section (the grid, darkened),
+// and a reload puts the reader back mid-page, where waiting for the film to come into view left its first frame there.
+(async () => {
+  const el = document.querySelector("[data-hero]");
+  if (!el) return;
+  try {
+    stages.initHero = await (await import("./hero.js")).initHero(el, { reducedMotion });
+  } catch (err) {
+    console.error("initHero could not start:", err);
+  }
+})();
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
 start("[data-arch]", "./arch.js", "initArch");
 start("[data-sbx]", "./sandbox.js", "initSandbox");

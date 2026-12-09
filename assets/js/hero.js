@@ -93,6 +93,9 @@ export async function initHero(root, { reducedMotion }) {
     : new Promise((ok, no) => { const img = new Image(); img.src = URL.createObjectURL(b); img.decode().then(() => ok(img), no); });
 
   let still = null;                            // reduced motion: the fork row
+  // The frames are fetched once the reader is within a screen and a half of the film (a reload mid-page does not
+  // spend the reader's bandwidth on a film they have scrolled past); load() picks the set and, once started, fetches.
+  let started = false;
   function load() {
     set = band ? manifest.band : manifest.large;
     step = band ? manifest.band.step : 1;
@@ -103,6 +106,7 @@ export async function initHero(root, { reducedMotion }) {
     // decoded frames kept: about 100 MB on a phone (the band), 200 MB on a wide screen, and always the decode window
     CAP = Math.max(AHEAD + BEHIND + 4, Math.round((band ? 100e6 : 200e6) / (set.w * set.h * 4)));
     const g = ++gen;                           // a newer set ignores the older set's loads
+    if (!started) return;
     // Load order: 0, the last, then every 32nd, 16th, 8th, 4th, 2nd, then the rest; six at a time.
     const order = [];
     const seen = new Set();
@@ -305,6 +309,7 @@ export async function initHero(root, { reducedMotion }) {
     // after the hero: darken the grid under the sections and let it drift slowly closer
     const past = vh - r.bottom;
     shade = clamp(past / (vh * 0.9));
+    if (!started && !reducedMotion && past < vh * 1.5) { started = true; load(); }
     put(world, "--shade", shade.toFixed(3));
     const rest = Math.max(1, doc.scrollHeight - track.offsetHeight);
     put(world, "--depth", clamp(past / rest).toFixed(3));
@@ -320,6 +325,7 @@ export async function initHero(root, { reducedMotion }) {
     const fc = reducedMotion ? NF - 1 : clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1);
     const out = reducedMotion ? shade : smooth(FILM[1], 1, p);      // the canvas fades into the grid
     put(canvas, "opacity", (1 - out).toFixed(3));
+    put(poster, "opacity", (1 - out).toFixed(3));   // the first frame, shown until one is drawn, fades with the film
     put(cue, "--cue", (1 - smooth(0, 0.012, p)).toFixed(3));
     if (meter) {
       put(meter, "transform", `scaleX(${clamp((p - FILM[0]) / (FILM[1] - FILM[0])).toFixed(4)})`);
