@@ -2,8 +2,9 @@
    Two materials run through the whole page: the real world is solid (warm orange marks the action that reaches
    the robot), the physical sandbox is a blueprint (deep blue, light blue lines). Green and red are reserved for a
    BDDL atom that holds or does not hold, and for how a run on the robot ended.
-   Type: Instrument Sans for the title, headings, labels and numbers, Source Serif 4 for reading, IBM Plex Mono for
-   programs and BDDL only. */
+   Type: Inter Tight for the title and headings, Inter for labels, numbers and the authors, Source Serif 4 for reading,
+   IBM Plex Mono for programs and BDDL only (Inter and Inter Tight since 2026-12-09, the type of the reference the owner
+   chose, Real2Worlds2Real). */
 
 :root {
   --paper: #ffffff;
@@ -25,7 +26,8 @@
   --unknown: #a3acb6;
   --shadow: 0 1px 2px rgba(20, 35, 55, 0.06), 0 8px 24px rgba(20, 35, 55, 0.06);
   --nav-h: 56px;
-  --display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --title: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
   --text: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   color-scheme: light;
@@ -94,7 +96,7 @@ code, pre { font-family: var(--mono); }
 
 .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.012em; line-height: 1.1; margin: 0; }
+h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -0.012em; line-height: 1.1; margin: 0; }
 
 /* ---------- Navigation ---------- */
 .nav {
@@ -107,7 +109,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--rule);
 }
-.nav-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 19.5px; letter-spacing: -0.015em; }
+.nav-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--title); font-weight: 600; font-size: 19.5px; letter-spacing: -0.015em; }
 .nav-brand img { width: 32px; height: 32px; }
 .nav-links { display: flex; gap: 22px; margin-left: auto; font-family: var(--display); font-size: 15px; font-weight: 500; }
 .nav-links a { color: var(--ink-2); text-decoration: none; }
@@ -157,23 +159,44 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
 .hero-says li[data-kind="fail"] { --tone: #f06a5f; }
 .hero-says li[data-kind="pass"] { --tone: #3cc489; }
 .hero-says li[data-kind="real"] { --tone: #f0943f; }
-.say-title { display: block; font-family: var(--display); font-size: clamp(38px, 4.6vw, 80px); font-weight: 600; line-height: 0.98; letter-spacing: -0.034em; color: #fff; text-wrap: balance; text-shadow: 0 4px 40px rgba(2, 5, 9, 0.6); }
+.say-title { display: block; font-family: var(--title); font-size: clamp(38px, 4.6vw, 80px); font-weight: 600; line-height: 0.98; letter-spacing: -0.034em; color: #fff; text-wrap: balance; text-shadow: 0 4px 40px rgba(2, 5, 9, 0.6); }
 .say-sub { display: block; margin-top: clamp(10px, 1.2vw, 16px); max-width: 34ch; font-family: var(--display); font-size: clamp(17px, 1.45vw, 22px); font-weight: 400; line-height: 1.32; color: rgba(255, 255, 255, 0.84); text-shadow: 0 2px 20px rgba(2, 5, 9, 0.8); }
 .say-sub code { font-size: 0.8em; padding: 2px 8px; border-radius: 7px; color: #fff; background: color-mix(in srgb, var(--tone) 26%, rgba(2, 5, 9, 0.4)); }
 .hero-title { margin: 0; }
-.hero-name { display: block; font-family: var(--display); font-size: clamp(60px, 9.4vw, 160px); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; white-space: nowrap; }
+.hero-name { display: block; font-family: var(--title); font-size: clamp(60px, 9.4vw, 160px); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; white-space: nowrap; }
 .hero-sim { color: transparent; background: linear-gradient(180deg, #ffffff 30%, #a9d4f7); -webkit-background-clip: text; background-clip: text; }
 .hero-real { padding-right: 0.04em; color: transparent; background: linear-gradient(180deg, #ffc27a, #f0862a); -webkit-background-clip: text; background-clip: text; }
 /* The closing screen also carries the paper: its title, the authors and the links, usable once it has faded in. */
 .hero-end.is-on { pointer-events: auto; }
 .hero-end:not(.is-on) :is(a, button) { visibility: hidden; }
-.hero-paper { margin: clamp(22px, 3.4vh, 36px) 0 0; max-width: 32ch; font-family: var(--display); font-size: clamp(20px, 1.9vw, 30px); font-weight: 550; line-height: 1.18; letter-spacing: -0.015em; color: #fff; text-wrap: balance; text-shadow: 0 2px 24px rgba(2, 5, 9, 0.8); }
-.hero-by { margin: 12px 0 0; max-width: 62ch; font-family: var(--display); font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, 0.84); text-shadow: 0 1px 12px rgba(2, 5, 9, 0.9); }
-.hero-by span { color: rgba(255, 255, 255, 0.56); }
-.hero-by a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.22); transition: border-color 0.2s, color 0.2s; }
-.hero-by a:hover, .hero-by a:focus-visible { color: #fff; border-bottom-color: #6cb4f0; }
+.hero-paper { margin: clamp(22px, 3.4vh, 36px) 0 0; max-width: 32ch; font-family: var(--title); font-size: clamp(20px, 1.9vw, 30px); font-weight: 550; line-height: 1.18; letter-spacing: -0.015em; color: #fff; text-wrap: balance; text-shadow: 0 2px 24px rgba(2, 5, 9, 0.8); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.hero-motto { margin: clamp(14px, 1.8vw, 24px) 0 0; font-family: var(--display); font-size: clamp(22px, 2.5vw, 38px); font-weight: 450; letter-spacing: -0.012em; color: rgba(255, 255, 255, 0.9); }
+/* The closing screen, centred like the reference the owner chose (Real2Worlds2Real, 2026-12-09: "我prefer图片里的那种感觉"):
+   the name, the motto, the paper, the authors in a row (no commas; the † on the corresponding author is a link to his
+   email), one quiet line for the affiliation, then the links, the film's white. A soft shade behind keeps it readable. */
+.hero-end { left: 0; right: 0; max-width: none; padding: 0 24px; border-left: 0; text-align: center;
+  transform: translateY(calc(-50% + (1 - var(--a, 0)) * 22px)); }
+.hero-end::before { content: ""; position: absolute; inset: -14% 4% -16%; z-index: -1; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(2, 5, 9, 0.8), rgba(2, 5, 9, 0.46) 55%, rgba(2, 5, 9, 0) 100%); filter: blur(18px); }
+.hero-end .hero-name { font-size: clamp(56px, 9.6vw, 150px); font-weight: 700; line-height: 0.96; letter-spacing: -0.045em; }
+.hero-end .hero-motto { margin: clamp(10px, 1.3vw, 18px) 0 0; font-size: clamp(18px, 1.9vw, 28px); font-weight: 400; letter-spacing: -0.01em; color: rgba(238, 244, 248, 0.78); }
+.hero-end .hero-paper { margin: clamp(18px, 2.8vh, 30px) auto 0; max-width: min(1120px, 100%); font-size: clamp(17px, 1.75vw, 25px); font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
+.hero-by { max-width: 900px; margin: clamp(18px, 2.6vh, 26px) auto 0; text-wrap: balance;
+  font-family: var(--display); font-size: 17px; font-weight: 500; line-height: 1.4; color: #eef4f8; text-shadow: 0 1px 14px rgba(2, 5, 9, 0.8); }
+.hero-by > span { display: inline-block; margin: 2px 9px; white-space: nowrap; }
+.hero-by a { color: inherit; text-decoration: none; text-underline-offset: 3px; transition: color 0.2s; }
+.hero-by a:hover, .hero-by a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: #6cb4f0; }
+.hero-by sup { font-size: 0.68em; font-weight: 500; line-height: 0; vertical-align: 0.5em; color: rgba(238, 244, 248, 0.66); }
+.hero-by .by-mail { display: inline-block; padding: 0 3px 0 1px; color: #8fc8f5; }
+.hero-by .by-mail:hover, .hero-by .by-mail:focus-visible { color: #fff; text-decoration: none; }
+.hero-affil { max-width: 880px; margin: 10px auto 0;
+  font-family: var(--display); font-size: 14px; font-weight: 400; line-height: 1.45; color: rgba(238, 244, 248, 0.62); text-shadow: 0 1px 14px rgba(2, 5, 9, 0.8); }
+.hero-end .hero-links { justify-content: center; margin-top: 24px; }
+.hero .hero-end .pill { font-family: var(--display); font-weight: 600; }
+.hero .hero-end .pill[data-film] { color: #070b10; background: #eef4f8; border-color: #eef4f8; }
+.hero .hero-end .pill[data-film] small { background: rgba(7, 11, 16, 0.1); color: #46515c; }
+.hero .hero-end .pill[data-film]:hover, .hero .hero-end .pill[data-film]:focus-visible { background: #fff; border-color: #fff; }
+.hero-motto { margin: clamp(14px, 1.8vw, 24px) 0 0; font-family: var(--title); font-size: clamp(22px, 2.5vw, 38px); font-weight: 450; letter-spacing: -0.012em; color: rgba(255, 255, 255, 0.9); }
 .hero-cue { position: absolute; left: 50%; bottom: clamp(22px, 4vh, 40px); z-index: 2; margin: 0; translate: -50% 0; opacity: var(--cue, 1);
   font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.82); animation: hero-bob 2.4s ease-in-out infinite; }
 @keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -198,10 +221,18 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
   .say-sub { font-size: 17px; }
   .hero-name { font-size: clamp(44px, 14.5vw, 84px); }
   .hero-motto { font-size: 20px; }
-  .hero-end { bottom: 32px; }
-  .hero-paper { font-size: 18px; margin-top: 16px; }
-  .hero-by { font-size: 13px; }
+  .hero-end { left: 0; right: 0; bottom: 32px; padding: 0 16px; transform: translateY(calc((1 - var(--a, 0)) * 16px)); }
+  .hero-end .hero-name { font-size: clamp(44px, 14.5vw, 84px); }
+  .hero-end .hero-motto { font-size: 18px; }
+  .hero-end .hero-paper { font-size: 16px; margin-top: 14px; }
+  .hero-by { font-size: 14.5px; margin-top: 12px; }
+  .hero-by > span { margin: 1px 6px; }
+  .hero-affil { font-size: 12.5px; margin-top: 8px; }
   .hero-links { gap: 8px; margin-top: 14px; }
+  .hero-end .hero-links { gap: 6px; margin-top: 16px; }
+  .hero .hero-end .hero-links .pill { padding: 0 11px; gap: 5px; }
+  .hero .hero-end .hero-links .pill svg { display: none; }
+  .hero .hero-end .pill small { margin-left: 0; padding: 1px 5px; font-size: 10px; }
   .hero .hero-links .pill { height: 38px; padding: 0 12px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) { .hero-track { height: 100svh; } }
@@ -1202,7 +1233,7 @@ body { background: transparent; }
 .paper-by a:hover { color: #fff; border-bottom-color: var(--twin); }
 
 /* ---------- The film: a dialog over the page ---------- */
-button.pill { font: inherit; cursor: pointer; }
+button.pill { cursor: pointer; }   /* the .pill type (Inter semibold); `font: inherit` once gave the nav's Film button the body's serif */
 .pill[data-film] { transition: border-color 0.2s, background-color 0.2s; }
 .pill[data-film]:hover, .pill[data-film]:focus-visible { border-color: rgba(108, 180, 240, 0.7); }
 .film { width: min(1280px, 94vw, calc((100svh - 130px) * 16 / 9)); max-width: none; max-height: none; height: fit-content; margin: auto; padding: 0; border: 0; border-radius: 12px; overflow: visible; background: #000; color: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }

@@ -1,23 +1,22 @@
 /* The page's fonts, served with the page (not from Google, which some readers cannot reach): the woff2 files Google
    Fonts serves for these faces, only the subsets the page's text uses (latin; Source Serif 4 also greek). SIL Open
-   Font License 1.1: assets/fonts/OFL-*.txt. Taken 2026-12-08 from fonts.gstatic.com (Instrument Sans v4, Source
-   Serif 4 v15, IBM Plex Mono v23). */
+   Font License 1.1: assets/fonts/OFL-*.txt. Taken from fonts.gstatic.com: Source Serif 4 v15 and IBM Plex Mono v23 on
+   2026-12-08; Inter v21 and Inter Tight v9 (variable, weights 100-900) on 2026-12-09, replacing Instrument Sans (the
+   owner chose the reference page's type, Real2Worlds2Real). */
 @font-face {
-  font-family: 'Instrument Sans';
+  font-family: 'Inter Tight';
   font-style: normal;
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
+  font-weight: 100 900;
   font-display: swap;
-  src: url(../fonts/instrument-sans-normal-400-700-latin.woff2) format('woff2');
+  src: url(../fonts/inter-tight-normal-100-900-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Instrument Sans';
-  font-style: italic;
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
-  src: url(../fonts/instrument-sans-italic-400-700-latin.woff2) format('woff2');
+  src: url(../fonts/inter-normal-100-900-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
