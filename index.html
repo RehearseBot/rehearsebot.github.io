@@ -58,24 +58,59 @@
       <div class="hero-track">
         <div class="hero-stage">
           <!-- The page opens on a question and its answer (Prof. Qi Zhu's suggestion; the wording from the paper's abstract and
-               introduction, chosen by the owner, 2026-12-09), in four beats while the camera moves in on the bench: the first
-               line alone (a coding agent's tests tell it what failed); why a robot gets no such feedback (the owner: "code是可以
-               直接得到反馈，但partial observaility的robot不可以"); the question; the answer, handing over to the film's first
-               statement. Each after the first is written in word by word as the page scrolls. data-sv and data-words: screens of
-               scroll. Emphasis ("然后文字颜色要有强调，别都是白色"): k-twin blue for the sandbox and its feedback, k-act orange for
-               the real robot and its risk, the page's own colour code (--twin, --act). -->
-          <div class="hero-lead" data-sv="-1,0.75">
-            <p class="ask-open">Coding agents test every program <em class="k-twin">in a sandbox</em> before it runs, and each test tells them <em class="k-twin">exactly what failed</em>.</p>
+               introduction, chosen by the owner, 2026-12-09), as pages that turn on one scroll each (his note the same day):
+               page 1, two short scenes, a coding agent whose test says why and a robot that cannot see why (the owner: "code是可以
+               直接得到反馈，但partial observaility的robot不可以", "字太多了…", "page1的对比可以制作个 coding agent的动画然后是robot
+               不行的动画然后紧接着can a robot do the same浮现出来"), then the question; page 2, the answer ("give robot a physical
+               sandbox, 要不然it指代不清"); page 3, the film's first statement. A page's words surface as it is reached. data-sv: screens of scroll. Emphasis ("然后文字颜色要有强调，别都是白色"): k-twin
+               blue for the sandbox and its feedback, k-act orange for the real robot and its risk (the page's --twin, --act). -->
+          <div class="hero-lead" data-sv="-1,0.5">
+            <div class="vg-row">
+              <figure class="vg vg-code">
+                <div class="vg-card" aria-hidden="true">
+                  <div class="vg-head"><span>Coding agent</span><span class="vg-tag">sandbox</span></div>
+                  <div class="vg-src">
+                    <span class="vg-ln"><i>12</i>def mean(xs):</span>
+                    <span class="vg-ln vg-l13"><i>13</i><b class="vg-old">    return sum(xs) / len(xs)</b><b class="vg-new">    return sum(xs) / max(len(xs), 1)</b></span>
+                  </div>
+                  <div class="vg-out"><span class="vg-run">running tests</span><span class="vg-fail">✗ ZeroDivisionError at line 13</span><span class="vg-pass">✓ all 8 tests pass</span></div>
+                </div>
+                <p class="ask-open">Fails first <em class="k-twin">in a sandbox</em>. The test says <em class="k-twin">exactly why</em>.</p>
+              </figure>
+              <figure class="vg vg-robot">
+                <div class="vg-card" aria-hidden="true">
+                  <div class="vg-head"><span>Robot</span><span class="vg-tag">real world</span></div>
+                  <svg class="vg-scene" viewBox="0 0 300 112" preserveAspectRatio="xMidYMid meet">
+                    <defs><linearGradient id="vg-view" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0943f" stop-opacity="0.26"/><stop offset="1" stop-color="#f0943f" stop-opacity="0.05"/></linearGradient></defs>
+                    <rect class="vg-table" x="4" y="104" width="292" height="8"/>
+                    <line class="vg-floor" x1="4" y1="104" x2="296" y2="104"/>
+                    <polygon points="281,19 166,104 300,104" fill="url(#vg-view)"/>
+                    <line class="vg-edge" x1="281" y1="19" x2="166" y2="104"/>
+                    <g class="vg-rack"><rect x="238" y="86" width="52" height="18" rx="3"/><circle cx="250" cy="86" r="2.6"/><circle cx="264" cy="86" r="2.6"/><circle cx="278" cy="86" r="2.6"/></g>
+                    <g class="vg-cam"><line x1="296" y1="2" x2="296" y2="12"/><rect x="274" y="8" width="20" height="11" rx="2.5"/><circle cx="279" cy="19" r="2.6"/></g>
+                    <rect class="vg-ghost" x="148" y="58" width="10" height="46" rx="4"/>
+                    <g class="vg-tube"><rect class="vg-glass" x="162" y="58" width="10" height="46" rx="4"/><rect class="vg-liquid" x="163.6" y="76" width="6.8" height="26.4" rx="3"/></g>
+                    <ellipse class="vg-spill" cx="236" cy="104.5" rx="18" ry="2.8"/>
+                    <path class="vg-base" d="M38 104 L42 90 H62 L66 104 Z"/>
+                    <g class="vg-up"><line class="vg-link" x1="52" y1="84" x2="52" y2="38"/><circle class="vg-joint" cx="52" cy="84" r="6"/>
+                      <g class="vg-fore"><line class="vg-link" x1="52" y1="38" x2="134" y2="38"/><circle class="vg-joint" cx="52" cy="38" r="5.5"/>
+                        <g class="vg-wrist"><line class="vg-link vg-thin" x1="134" y1="38" x2="134" y2="50"/><circle class="vg-joint" cx="134" cy="38" r="4.5"/>
+                          <rect class="vg-palm" x="125" y="49" width="18" height="5" rx="1.5"/>
+                          <rect class="vg-finger vg-fl" x="125" y="53" width="3.5" height="15" rx="1.2"/><rect class="vg-finger vg-fr" x="139.5" y="53" width="3.5" height="15" rx="1.2"/>
+                        </g>
+                      </g>
+                    </g>
+                    <text class="vg-q" x="200" y="50">?</text>
+                  </svg>
+                </div>
+                <p class="ask-why">Fails <em class="k-act">in the real world</em>. It sees only part of the scene: <em class="k-act">nothing says why</em>, and <em class="k-act">nothing can be undone</em>.</p>
+              </figure>
+            </div>
+            <p class="ask-big">Can a robot behave like a coding agent?</p>
           </div>
-          <div class="hero-gap" data-sv="0.6,2.65">
-            <p class="ask-mid" data-words="0.8,2.0">On a robot, a program can run without an error and still <em class="k-act">miss the grasp</em>. With only a partial view of the scene, <em class="k-act">nothing tells it what failed</em>.</p>
-          </div>
-          <div class="hero-ask" data-sv="2.55,4.4">
-            <p class="ask-big" data-words="2.75,3.7">Can a robot do the same, when trial and error in the real world is <em class="k-act">costly and irreversible</em>?</p>
-          </div>
-          <div class="hero-answer" data-sv="4.35,6">
-            <p class="ask-big">Give it a <em class="k-twin">physical sandbox</em>.</p>
-            <p class="ask-lead" data-words="4.65,5.55">RehearseBot reconstructs the observed scene into a physical sandbox, rehearses each program there, <em class="k-twin">checks it against a formal task specification</em> and refines it, and only then <em class="k-act">runs it on the robot</em>.</p>
+          <div class="hero-answer" data-sv="0.5,1.7">
+            <p class="ask-big">Give the robot a <em class="k-twin">physical sandbox</em>.</p>
+            <p class="ask-lead">RehearseBot reconstructs the scene into a sandbox, <em class="k-twin">checks each program there against a formal task specification</em>, then <em class="k-act">runs it on the robot</em>.</p>
           </div>
           <ol class="hero-says" aria-label="What the film shows">
             <li data-f="42,214" data-kind="sim"><b class="say-title">Reconstruct</b><span class="say-sub">Three cameras see the bench. Only what the task names becomes the sandbox: shape, pose and physics.</span></li>

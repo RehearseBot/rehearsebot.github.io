@@ -104,17 +104,27 @@ export async function initHero(root, { reducedMotion }) {
     }
     return words;
   };
-  // ... and is read word by word as the page scrolls (data-words: the screens over which its words light up)
-  const reads = [...root.querySelectorAll("[data-words]")].map((el) => ({ el, at: el.dataset.words.split(",").map(Number), words: splitWords(el, "w") }));
   // The loader (index.html [data-loader]; the owner, 2026-12-09: "加载page的时候做个loading的动画。之后加载出来这个coding
   // agent的字从画面里浮现出来然后开始"). It stays until the opening can play: the first frame drawn, the film frames the
   // opening scrubs (0 to --pre-to) loaded, the fonts in (2.5 s at most for them); at least 0.9 s from the page's start,
   // so it never flashes, and at most 8 s. A reader sent to a section (a #), or past the opening, does not wait for it.
   // Then .is-ready on <html>: the loader lifts, the scene settles and the first line surfaces word by word (site.css).
   const loaderBar = document.querySelector("[data-loader] .loader-bar i");
-  for (const el of root.querySelectorAll(".ask-open")) splitWords(el, "wi").forEach((w, i) => w.style.setProperty("--i", i));
+  // the opening's lines, word by word, to surface in turn as their page is reached (site.css)
+  for (const el of root.querySelectorAll(".hero-lead .ask-open, .hero-lead .ask-why, .hero-lead .ask-big, .hero-answer .ask-big, .hero-answer .ask-lead"))
+    splitWords(el, "wi").forEach((w, i) => w.style.setProperty("--i", i));
   let isReady = false, fontsIn = false, drawn = false, openNeed = 1, openHave = 0;
-  const goReady = () => { if (!isReady) { isReady = true; doc.classList.add("is-ready"); } };
+  // page 1's scenes and words (see holdForIntro below): whether a scroll has asked them to hurry, whether they are done
+  const lead = root.querySelector(".hero-lead"), cueEl = root.querySelector(".hero-cue");
+  let hurry = false, readyAt = 0, introDone = reducedMotion || !lead || typeof document.getAnimations !== "function";
+  const goReady = () => {
+    if (isReady) return;
+    isReady = true;
+    readyAt = performance.now();
+    doc.classList.add("is-ready");
+    if (hurry) requestAnimationFrame(() => requestAnimationFrame(speedUp));
+    setTimeout(() => { introDone = true; }, 9500);   // whatever happens, scrolling is never held for long
+  };
   function checkReady() {
     if (isReady) return;
     if (loaderBar) loaderBar.style.setProperty("--p", ((Math.min(openHave, openNeed) + drawn + fontsIn) / (openNeed + 2)).toFixed(3));
@@ -124,6 +134,35 @@ export async function initHero(root, { reducedMotion }) {
   if (reducedMotion || location.hash.length > 1 || track.getBoundingClientRect().bottom < 0) goReady();
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2500))])
     .then(() => { fontsIn = true; checkReady(); });
+
+  // While page 1's scenes play, a scroll plays them faster instead of turning the page (the owner, 2026-12-09: "如果动画
+  // 展示中user scroll了直接跳过这个page, 我觉得不好，scroll的话就是加速展示，而不是跳过"): on page 1, until its scenes and
+  // words have finished, a scroll down (the wheel, a swipe, the keys) is held and every animation on page 1 runs six
+  // times as fast; after that a scroll turns the page as before. A scroll while the loader is up is held too, and the
+  // scenes start fast.
+  const introAnims = () => document.getAnimations().filter((a) => {
+    const t = a.effect && a.effect.target;
+    return t && (lead.contains(t) || (cueEl && cueEl.contains(t))) && a.effect.getComputedTiming().endTime !== Infinity;
+  });
+  function speedUp() { hurry = true; for (const a of introAnims()) if (a.playbackRate < 6) a.playbackRate = 6; }
+  function introPlaying() {
+    if (introDone) return false;
+    if (!isReady || performance.now() - readyAt < 400) return true;
+    if (introAnims().some((a) => a.playState !== "finished")) return true;
+    introDone = true;
+    return false;
+  }
+  function holdForIntro(e) {
+    if (introDone || -track.getBoundingClientRect().top / window.innerHeight > 0.02) return;
+    if (e.type === "wheel" && e.deltaY <= 0) return;
+    if (e.type === "keydown" && !["ArrowDown", "PageDown", " ", "Spacebar", "End"].includes(e.key)) return;
+    if (!introPlaying()) return;
+    e.preventDefault();
+    speedUp();
+  }
+  window.addEventListener("wheel", holdForIntro, { passive: false });
+  window.addEventListener("touchmove", holdForIntro, { passive: false });
+  window.addEventListener("keydown", holdForIntro);
 
   const [manifest, A] = await Promise.all([
     fetch("assets/media/hero/frames.json").then((r) => r.json()),
@@ -400,17 +439,10 @@ export async function initHero(root, { reducedMotion }) {
       put(q.el, "--a", a.toFixed(3));
       q.el.classList.toggle("is-on", a > 0.5);
     }
-    // the veil stays on through the whole opening (no bright gap between the question and the answer) and lifts just after
-    // the answer has gone, as the film's first statement comes in; the film's labels wait under it
-    // lighter under the first line, so the page opens on the scene; full once the question is being read
-    const veil = reducedMotion || !asks.length ? 0
-      : smooth(0, 1, (askEnd + 0.12 - curS) / ASK_EDGE) * (0.55 + 0.45 * smooth(0.4, 0.8, curS));
+    // the veil stays on through both pages and lifts just after the answer has gone, as the film's first statement comes
+    // in; the film's labels wait under it
+    const veil = reducedMotion || !asks.length ? 0 : smooth(0, 1, (askEnd + 0.12 - curS) / ASK_EDGE);
     put(stage, "--ask", veil.toFixed(3));
-    for (const r of reads) {
-      // a soft wave about three words wide, each word easing in, rather than one word switching on at a time
-      const span = (r.at[1] - r.at[0]) / r.words.length, ramp = span * 3;
-      r.words.forEach((w, i) => put(w, "--l", (reducedMotion ? 1 : smooth(0, 1, (curS - (r.at[0] + span * i)) / ramp)).toFixed(3)));
-    }
     const p = cur;
     // the film's frame for the statements: continuous, so they fade smoothly between drawn frames
     const fc = reducedMotion ? NF - 1 : clamp((p - FILM[0]) / (FILM[1] - FILM[0])) * (NF - 1);
@@ -440,6 +472,39 @@ export async function initHero(root, { reducedMotion }) {
   const onScroll = () => { moved = true; kick(); };
 
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  // The opening turns like pages (Prof. Qi Zhu, 2026-12-09: "one scroll will lead to the second page, with 'Give it a
+  // physical sandbox...' as the answer ... then another scroll will lead it to the 'Reconstruct' page"): page 1 at the
+  // top, page 2 a screen down, page 3 where the film's first statement is fully on. A scroll that comes to rest between
+  // two of them eases on to the next one in its direction; past page 3 the film scrolls freely, as before.
+  const first = says.reduce((m, s) => (s.at[0] < m.at[0] ? s : m), says[0]);
+  const screensOf = (f) => {                    // the scroll, in screens, at which film frame f shows
+    const vh = window.innerHeight, D = (track.offsetHeight - vh) / vh;
+    const p = FILM[0] + (f / (NF - 1)) * (FILM[1] - FILM[0]);
+    const pF = pre > 0 ? FILM[0] + (preTo / (NF - 1)) * (FILM[1] - FILM[0]) : 0;
+    return pre > 0 && p < pF ? (p / pF) * pre : pre + ((p - pF) / (1 - pF)) * (D - pre);
+  };
+  // the scroll's direction is its last movement (a page turn cut short by a further scroll down is still a scroll down)
+  let touching = false, restTimer = 0, lastY = window.scrollY, lastDir = 1;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (y !== lastY) { lastDir = y > lastY ? 1 : -1; lastY = y; }
+  }, { passive: true });
+  function onRest() {
+    if (reducedMotion || pre <= 0 || !first || touching) return;
+    const vh = window.innerHeight, s = -track.getBoundingClientRect().top / vh;
+    const pages = [0, 1, screensOf(first.at[0] + EDGE)];
+    if (s < 0 || s > pages[2] || pages.some((p) => Math.abs(s - p) < 0.02)) return;
+    const to = lastDir > 0 ? pages.find((p) => p > s) : [...pages].reverse().find((p) => p < s);
+    if (to === undefined) return;
+    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + to * vh, behavior: "smooth" });
+  }
+  const later = () => { clearTimeout(restTimer); restTimer = setTimeout(onRest, 180); };
+  // a finger still on the screen is not at rest; where scrollend is missing, a pause in the scroll stands for it
+  window.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  window.addEventListener("touchend", () => { touching = false; later(); }, { passive: true });
+  if ("onscrollend" in window) window.addEventListener("scrollend", onRest);
+  else window.addEventListener("scroll", later, { passive: true });
   window.addEventListener("resize", () => { size(); onScroll(); });
   document.fonts?.ready.then(() => { measureLabels(); kick(); });
   // the fonts swap in without holding up the page: when they arrive the labels change size, so measure them again
