@@ -407,7 +407,7 @@ export async function initHero(root, { reducedMotion }) {
   const stage = root.querySelector(".hero-stage"), cue = root.querySelector(".hero-cue");
 
   // The shown progress eases toward the scroll's, so the film glides rather than steps.
-  let target = 0, cur = 0, raf = 0, shade = 0, moved = false;
+  let target = 0, cur = 0, raf = 0, shade = 0, moved = false, late = false;
   let screens = 0, curS = 0;                    // the scroll in screens from the top, for the opening question and answer
   function measure() {
     const r = track.getBoundingClientRect();
@@ -454,14 +454,19 @@ export async function initHero(root, { reducedMotion }) {
       put(meter, "transform", `scaleX(${clamp((p - FILM[0]) / (FILM[1] - FILM[0])).toFixed(4)})`);
       put(meter.parentElement, "opacity", (smooth(0, 0.012, p) * (1 - smooth(FILM[1] - 0.02, FILM[1], p))).toFixed(3));
     }
+    // the closing screen's backdrop picture is asked for once the film is past frame 560, well before it fades in at 770,
+    // and like the frames only once the reader is near the film (a reload further down fetches nothing; reduced motion
+    // keeps its still)
+    if (!late && started && fc > 560) { late = true; stage.classList.add("is-late"); }
     let say = 0;
     for (const s of says) {
-      const a = reducedMotion ? (s.el.classList.contains("hero-end") ? 1 : 0)
+      const end = s.el.matches(".hero-end, .hero-end-bg");   // the closing screen and its backdrop
+      const a = reducedMotion ? (end ? 1 : 0)
         : Math.min(clamp((fc - s.at[0]) / EDGE), clamp((s.at[1] - fc) / EDGE));
       put(s.el, "--a", a.toFixed(3));
       s.el.classList.toggle("is-on", a > 0.5);
       s.a = a;
-      if (!s.el.classList.contains("hero-end")) say = Math.max(say, a);
+      if (!end) say = Math.max(say, a);
     }
     put(stage, "--say", say.toFixed(3));
     draw(p);

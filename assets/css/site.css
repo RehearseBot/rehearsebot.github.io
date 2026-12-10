@@ -325,6 +325,18 @@ html:not(.is-ready) .world-still, html:not(.is-ready) .world-canvas { transform:
   transform: translateY(calc(-50% + (1 - var(--a, 0)) * 22px)); }
 .hero-end::before { content: ""; position: absolute; inset: -14% 4% -16%; z-index: -1; pointer-events: none;
   background: radial-gradient(50% 50% at 50% 50%, rgba(2, 5, 9, 0.8), rgba(2, 5, 9, 0.46) 55%, rgba(2, 5, 9, 0) 100%); filter: blur(18px); }
+/* Behind it, the film's own rehearsal shot (frame 618: the robot, its blue sandbox twin reaching for the tube, the
+   bottles and the rack), dimmed, and fading at the bottom into the grid the page goes on over (the owner, 2026-12-10:
+   "背景有点空空的", then chose this from three mock-ups). The picture is asked for only once the film is past frame 560
+   and the reader is near it (hero.js: .is-late), so it never competes with the opening's frames and a reload further
+   down fetches nothing; reduced motion keeps its still. */
+.hero-end-bg { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--a, 0);
+  filter: brightness(0.62) saturate(0.95);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 96%); mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 96%); }
+.is-late .hero-end-bg { background: linear-gradient(180deg, rgba(2, 5, 10, 0.55), rgba(2, 5, 10, 0.25) 45%, rgba(2, 5, 10, 0.6)),
+  url("../media/hero/frames/l/0618.webp") 50% 50% / cover no-repeat; }
+/* a portrait phone sees a quarter of the frame's width: the twin's arm and the tube it reaches for, left of the middle */
+@media (max-aspect-ratio: 3/4) { .is-late .hero-end-bg { background-position: 0 0, 28% 50%; } }
 .hero-end .hero-name { font-size: clamp(56px, 9.6vw, 150px); font-weight: 700; line-height: 0.96; letter-spacing: -0.045em; }
 .hero-end .hero-motto { margin: clamp(10px, 1.3vw, 18px) 0 0; font-size: clamp(18px, 1.9vw, 28px); font-weight: 400; letter-spacing: -0.01em; color: rgba(238, 244, 248, 0.78); }
 .hero-end .hero-paper { margin: clamp(18px, 2.8vh, 30px) auto 0; max-width: min(1120px, 100%); font-size: clamp(17px, 1.75vw, 25px); font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
