@@ -1211,6 +1211,10 @@ a.pill:hover { border-color: var(--ink-3); }
 .hero .pill small { background: rgba(255, 255, 255, 0.1); color: #c4cfdb; }
 @media (max-width: 1100px) and (min-width: 761px) { .nav-pills { display: none; } }
 @media (max-width: 760px) { .nav-pills { margin-left: auto; } }
+/* four pills since the X link (9 December 2026): a little tighter on a phone so they keep clear of the wordmark */
+@media (max-width: 420px) { .nav-pills { gap: 4px; } .nav-pills .pill.is-small { padding: 0 9px; } }
+/* below 380 px the nav keeps only what works: arXiv and Code are still placeholders ("soon") and stay on the closing screen */
+@media (max-width: 379px) { .nav-pills .pill.is-soon { display: none; } }
 
 .section-lead.is-short { font-size: 19px; margin: 14px 0 40px; }
 .chart-title { margin: 0 0 14px; font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -0.008em; }
