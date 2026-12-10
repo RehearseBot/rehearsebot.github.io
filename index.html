@@ -122,8 +122,9 @@
             <li data-f="584,606" data-kind="pass"><b class="say-title">Verify</b><span class="say-sub">Progress is judged on the real images.</span></li>
           </ol>
           <div class="hero-labels" aria-hidden="true" data-labels></div>
-          <!-- the closing screen's backdrop (the owner, 2026-12-10: "背景有点空空的", option A of three mock-ups) -->
-          <div class="hero-end-bg" data-f="770,99999" aria-hidden="true"></div>
+          <!-- the closing screen's backdrop (the owner, 2026-12-10: "背景有点空空的"; then "换成那个任务铺在地板那个设计吧",
+               "铺在地板要动态滚动"): the shown runs' frames as tiles on the floor, gliding toward the reader -->
+          <div class="hero-end-bg" data-f="770,99999" aria-hidden="true"><div class="floor"><div class="floor-strip"></div></div></div>
           <div class="hero-end" data-f="770,99999">
             <h1 class="hero-title" id="hero-title"><span class="hero-name"><span class="hero-sim">Rehearse</span><span class="hero-real">Bot</span></span></h1>
             <p class="hero-motto">Rehearse before you act.</p>
@@ -197,32 +198,20 @@
       </div>
     </section>
 
-    <!-- How it works: the architecture; then the recorded episodes -->
-    <section class="method" id="method" aria-labelledby="method-title">
-      <div class="wrap">
-        <h2 class="section-title" id="method-title">How it works</h2>
-        <p class="section-lead is-short">Three agents share one task specification and one physical sandbox.</p>
-        <figure class="arch" data-arch aria-labelledby="arch-cap">
-          <div class="arch-canvas" data-arch-svg></div>
-          <div class="arch-foot">
-            <ol class="arch-steps" data-arch-steps aria-label="Steps of the loop"></ol>
-            <p class="arch-cap" id="arch-cap" data-arch-cap aria-live="off"></p>
-          </div>
-        </figure>
-      </div>
-    </section>
-
-    <!-- The recorded episodes of RehearseBot's row -->
-    <section class="theatre" id="episodes" aria-labelledby="episodes-title" data-theatre>
+    <!-- How it works, on the recorded runs of RehearseBot's row (the owner, 2026-12-10, after AMP's page: a wall of live
+         tiles, and the loop's diagram as the replay's side panel; the standalone architecture figure is gone). The lead
+         names the agents in the panel's colours. The nav's Demos lands on the wall. -->
+    <section class="theatre" id="method" aria-labelledby="method-title" data-theatre>
       <div class="theatre-inner">
         <header class="theatre-head">
-          <h2 class="section-title is-sub" id="episodes-title">Watch it rehearse</h2>
-          <p class="section-lead is-short">One recorded run per task, beside the sandbox's rehearsal of the program now running. Click a block on the timeline to open that program.</p>
+          <h2 class="section-title is-sub" id="method-title">How it works</h2>
+          <p class="section-lead is-short">Three agents share one task specification and one physical sandbox. The <b class="k-ink">Planner</b> writes the task in BDDL, the <b class="k-sim">Reconstructor</b> builds the sandbox from the cameras, the <b class="k-pass">Rehearser</b> rehearses each program in forks of it, and the <b class="k-real">robot</b> runs only what it releases. Pick a task: its recorded run replays program by program, beside the sandbox's rehearsal and the loop at work.</p>
         </header>
-        <div class="th-tasks" role="tablist" aria-label="Task" data-th-tasks></div>
+        <div class="th-wall" id="episodes" data-th-tasks></div>
         <div class="th-bar">
           <p class="th-instruction" data-th-instruction></p>
         </div>
+        <div class="th-stage">
         <div class="th-screens">
           <figure class="th-screen is-real">
             <div class="th-frame"><video muted playsinline preload="metadata" data-th-video aria-label="The episode's recording"></video></div>
@@ -232,6 +221,9 @@
             <div class="th-frame"><img alt="" data-th-sim><span class="th-verdict" data-th-verdict></span></div>
             <figcaption><b>Sandbox</b> <span data-th-sim-cam>its rehearsal of the program now running</span></figcaption>
           </figure>
+        </div>
+          <!-- the loop's diagram beside the replay, lit by what the replay shows (the owner, 2026-12-10: "架构图做回放的侧栏") -->
+          <aside class="th-panel" data-th-panel aria-label="What the system is doing now"></aside>
         </div>
         <div class="th-controls">
           <button type="button" class="th-play" data-th-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span class="visually-hidden">Play</span></button>

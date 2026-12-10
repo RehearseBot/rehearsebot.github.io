@@ -40,7 +40,7 @@ export function initFx({ reducedMotion = false } = {}) {
   // A clipped element never intersects (its clip hides it), so each title is watched through its parent.
   const byParent = new Map(titles.map((t) => [t.parentElement, t]));
   once([...byParent.keys()], (p) => byParent.get(p).classList.add("is-in"), 0.01);
-  const lifts = [...document.querySelectorAll(".overview .pitch, .overview .adds li, .api, .acc-card, .abl-card, .limit-list > div, .overall, .main-results .table-scroll, .recon-viewer, .th-tasks, .th-screens")];
+  const lifts = [...document.querySelectorAll(".overview .pitch, .overview .adds li, .api, .acc-card, .abl-card, .limit-list > div, .overall, .main-results .table-scroll, .recon-viewer, .th-wall, .th-screens")];
   lifts.forEach((el, i) => { el.classList.add("fx-lift"); el.style.transitionDelay = `${(i % 3) * 70}ms`; });
   once(lifts, (el) => el.classList.add("is-in"), 0.12);
   once([...document.querySelectorAll("[data-overall]")], (el) => el.classList.add("is-in"), 0.4);

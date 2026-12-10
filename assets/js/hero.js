@@ -422,6 +422,7 @@ export async function initHero(root, { reducedMotion }) {
     shade = clamp(past / (vh * 0.9));
     if (!started && !reducedMotion && past < vh * 1.5) { started = true; load(); }
     if (r.bottom < 0) goReady();                // a reload far down the page: no waiting for the opening
+    stage.classList.toggle("is-gone", r.bottom <= 0);   // scrolled away: the closing floor stops gliding
     put(world, "--shade", shade.toFixed(3));
     const rest = Math.max(1, doc.scrollHeight - track.offsetHeight);
     put(world, "--depth", clamp(past / rest).toFixed(3));

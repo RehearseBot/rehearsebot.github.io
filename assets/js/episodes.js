@@ -4,6 +4,11 @@
 // if it was released after a failed one; green underline if it ran to its end on the robot, red if it stopped or
 // raised), the Planner's reviews and slow sync's physics refits. The sandbox picture beside the video is the
 // rehearsal of the program running; the inspector below shows that program, its rehearsals and its run.
+// Since 2026-12-10 the loop's diagram stands beside the screens (panel.js) and a director paces the replay program by
+// program, so the panel can be read: Plan and Reconstruct before the first program, a Rehearse pause as each program
+// begins, then Execute while its steps play, and a Sync or Verify pause at a physics refit or a Planner's review.
+
+import { initPanel } from "./panel.js";
 
 const MEDIA = "assets/media/episodes/";
 const DATA = "assets/data/episodes/";
@@ -61,33 +66,73 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // One recorded episode shows each task (every episode of a task starts from the same setup): its first success, or,
   // where none succeeded, its best native score (the earliest on a tie). The published build keeps only these.
   const demo = (t) => t.episodes.find((e) => e.success) || [...t.episodes].sort((a, b) => b.score - a.score || a.episode - b.episode)[0];
-  // Tasks: a card each, with the last frame of its episode.
-  for (const t of tasks) {
-    const shown = demo(t);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "th-task";
-    b.setAttribute("role", "tab");
-    b.dataset.task = t.slug;
-    b.innerHTML = `<img src="${MEDIA}${shown.id}_last.webp" alt="" loading="lazy" width="480" height="300"><span>${esc(t.name)}<small>${t.env}</small></span>`;
-    b.addEventListener("click", () => selectTask(t.slug, { play: true }));
-    taskBar.append(b);
+  // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task): a row per benchmark, a tile
+  // per task playing its shown run's recording as a short silent loop (scripts/make_episode_loops.py, LOOP seconds),
+  // with the speed-up, the task's name and how the run ended. The tiles are the replay's task picker.
+  const LOOP = 8;
+  const envs = [...new Set(tasks.map((t) => t.env))];
+  for (const env of envs) {
+    const row = document.createElement("div");
+    row.className = "wall-row";
+    const robot = tasks.find((t) => t.env === env).robot;
+    row.innerHTML = `<p class="wall-env"><b>${esc(env)}</b><span>${esc(robot)}</span></p><div class="wall-tiles" role="tablist" aria-label="${esc(env)} tasks"></div>`;
+    const tiles = row.querySelector(".wall-tiles");
+    for (const t of tasks.filter((x) => x.env === env)) {
+      const shown = demo(t);
+      const speed = Math.max(1, Math.round(shown.steps / t.fps / LOOP));
+      const end = shown.success ? ["Succeeded", "is-ok"] : [`Score ${Math.round(shown.score * 100)}`, "is-part"];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "th-task";
+      b.setAttribute("role", "tab");
+      b.dataset.task = t.slug;
+      b.setAttribute("aria-label", `${t.name}, ${env}: ${end[0].toLowerCase()}`);
+      b.innerHTML = `<span class="tile-media"><video muted loop playsinline preload="none" poster="${MEDIA}${shown.id}_first.webp" data-src="${MEDIA}${shown.id}_loop.mp4" aria-hidden="true"></video>`
+        + `<i class="tile-speed">${speed}×</i><i class="tile-end ${end[1]}">${end[0]}</i></span><span class="tile-name">${esc(t.name)}</span>`;
+      b.addEventListener("click", () => openTile(b, { scroll: true }));
+      tiles.append(b);
+    }
+    taskBar.append(row);
   }
+  const tileEls = () => [...taskBar.querySelectorAll(".th-task")];
+  // A pick plays its run from Plan, whatever the reader paused before; a click (not an arrow key, which stays on the
+  // wall) brings the replay into view when it is off screen.
+  function openTile(b, { scroll = false } = {}) {
+    state.userPaused = false;
+    selectTask(b.dataset.task, { play: true });
+    if (!scroll) return;
+    const box = root.querySelector(".th-screens").getBoundingClientRect();
+    if (box.top > innerHeight * 0.55 || box.bottom < 80) showReplay();
+  }
+  const showReplay = () => root.querySelector(".th-bar").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  // The loops play only while the wall is in view (their files are asked for the first time it is), never under
+  // reduced motion, where the tiles keep their posters.
+  if (!reducedMotion) {
+    new IntersectionObserver((entries) => {
+      const on = entries[0].isIntersecting;
+      for (const v of taskBar.querySelectorAll("video")) {
+        if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+      }
+    }, { threshold: 0.15 }).observe(taskBar);
+  }
+  // Arrow keys move along the wall: left and right through all eight, up and down between the rows.
+  const STEP = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 };
   taskBar.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const all = [...taskBar.children];
+    if (!(e.key in STEP)) return;
+    const all = tileEls();
     const i = all.indexOf(document.activeElement);
     if (i < 0) return;
-    const next = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
-    next.focus();
-    next.click();
+    const next = all[(i + STEP[e.key] + all.length) % all.length];
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "nearest" });
+    openTile(next);
     e.preventDefault();
   });
 
   function selectTask(slug, { play = false } = {}) {
     const t = tasks.find((x) => x.slug === slug) || tasks[0];
     state.task = t;
-    for (const b of taskBar.children) {
+    for (const b of tileEls()) {
       const on = b.dataset.task === t.slug;
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
@@ -118,11 +163,13 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     video.poster = `${MEDIA}${id}_first.webp`;
     video.src = `${MEDIA}${d.video}`;
     video.playbackRate = state.rate;
+    cancelHolds();
+    dir.last = -1;
     buildTimeline(d);
     update(0);
     if (play && state.inView && !reducedMotion) {
       state.userPaused = false;
-      tryPlay();
+      startPlayback();
     } else setPlaying(false);
   }
 
@@ -213,8 +260,113 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   const stepNow = () => Math.min(state.data?.steps ?? 0, Math.round(video.currentTime * (state.data?.fps ?? 25)));
   function seek(step) {
     if (!state.data) return;
+    const wasHolding = cancelHolds();             // a seek ends any pause and lands where it was asked; playing on,
+    dir.last = Math.max(0, step) - 1;            // the replay then holds on the moment it landed on (a program, a mark)
     video.currentTime = Math.max(0, step) / state.data.fps + 0.001;
     update(step);
+    if (wasHolding && !state.userPaused && state.inView) tryPlay();
+  }
+
+  // ----- The panel and its director -----
+  // The panel's sentence for a phase, from this run's record. Reconstruct has no record of its own in the episode, so
+  // its sentence is the loop's (the retired figure's); every other one reads the run.
+  const panel = initPanel(root.querySelector("[data-th-panel]"));
+  const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  function say(phase, x) {
+    const d = state.data;
+    if (phase === "plan") {
+      const it = d.items[0];
+      return ["The Planner wrote the task as " + plural(d.items.length, "subtask", "subtasks") + " in BDDL, each with a success condition"
+        + (it ? `; the first, <code>${esc(cut(it.cond, 72))}</code>.` : "."), "before the first program"];
+    }
+    if (phase === "reconstruct") return ["The Reconstructor builds the sandbox from the cameras, modeling what those conditions need, and aligns it with the first frame.", "before the first program"];
+    if (phase === "sync") return [`Slow sync refits the sandbox's physics to what the robot did: ${esc(x.changes.join(", "))}.`, `step ${x.step}`];
+    if (phase === "verify") {
+      const many = x.count > 1 ? `${x.count} reviews on this step; the last: ` : "";
+      return [`The Planner's review, on the real frames: ${many}<b>${esc(VERDICT[x.verdict] || x.verdict)}</b>${x.done.length ? `, ${esc(x.done.join(", "))} done` : ""}. ${esc(cut(x.reason, 150))}`, `step ${x.step}`];
+    }
+    const r = x, pos = `program ${r.program}, subtask ${r.item}`;
+    if (phase === "rehearse") {
+      const back = r.drafts.length ? `${plural(r.drafts.length, "version", "versions")} sent back, then ` : "";
+      return [`The Rehearser rehearses program ${r.program} for subtask ${esc(r.item)} in forks of the sandbox: ${back}`
+        + (r.rehearsal === "passed" ? "its rehearsal passed, so it is released." : "its rehearsal failed; it is released anyway."), pos];
+    }
+    return [`The robot runs program ${r.program}, steps ${r.steps[0]} to ${r.steps[1]}; the sandbox follows in lockstep.`, pos];
+  }
+  function show(phase, x) { const [html, tag] = say(phase, x); panel.show(phase, html, tag); }
+  // The phase at a step, without pauses (a seek, a paused replay, reduced motion): a refit or a review on that very
+  // step, else Rehearse on a program's first step, Execute inside it, Plan before the first.
+  function phaseAt(step) {
+    const d = state.data;
+    const rvs = d.reviews.filter((v) => v.step === step), rf = d.refits.find((f) => f.step === step);
+    if (rvs.length) return ["verify", { ...rvs[rvs.length - 1], count: rvs.length }];
+    if (rf) return ["sync", rf];
+    const i = runAt(step);
+    if (i < 0) return ["plan"];
+    return step === d.runs[i].steps[0] ? ["rehearse", d.runs[i]] : ["execute", d.runs[i]];
+  }
+  // The director: while the replay plays, the video holds on these moments so the panel can be read. A pause shrinks
+  // at 10× and grows at 2×; the reader's own pause freezes it; a speed change rescales what is left; a seek ends it.
+  const HOLD = { plan: 2200, reconstruct: 2200, rehearse: 2000, sync: 1800, verify: 1800 };
+  const holdScale = (rate = state.rate) => ({ 2: 1.5, 4: 1, 10: 0.5 }[rate] ?? 1);
+  const dir = { queue: [], timer: 0, left: 0, since: 0, on: false, last: -1 };
+  function hold(items) {
+    if (reducedMotion || !items.length) return false;
+    dir.queue.push(...items);
+    if (!dir.on) { dir.on = true; video.pause(); setPlaying(!state.userPaused); nextHold(); }
+    return true;
+  }
+  function nextHold() {
+    clearTimeout(dir.timer);
+    dir.timer = 0;
+    const it = dir.queue.shift();
+    if (!it) {
+      dir.on = false;
+      show(...phaseAt(stepNow()));
+      if (!state.userPaused && state.inView) tryPlay(); else setPlaying(false);
+      return;
+    }
+    if (it[0] === "rehearse") {                  // a program's pause stands on its first step
+      const at = it[1].steps[0];
+      if (stepNow() !== at) { video.currentTime = at / state.data.fps + 0.001; update(at); }
+      dir.last = Math.max(dir.last, at);
+    }
+    show(it[0], it[1]);
+    dir.left = HOLD[it[0]] * holdScale();
+    if (!state.userPaused && state.inView) armHold();
+  }
+  function armHold() { dir.since = performance.now(); dir.timer = setTimeout(nextHold, Math.max(0, dir.left)); }
+  function freezeHold() { if (!dir.timer) return; clearTimeout(dir.timer); dir.timer = 0; dir.left -= performance.now() - dir.since; }
+  function thawHold() { if (dir.on && !dir.timer) armHold(); }
+  function cancelHolds() { clearTimeout(dir.timer); dir.timer = 0; dir.queue = []; const was = dir.on; dir.on = false; return was; }
+  // Moments the playhead crossed in (a, b]: a program's start (Rehearse), a refit (Sync), a review (Verify), in the
+  // loop's order on one step (Sync, Verify, then the next program's Rehearse). The video goes back to the last of them.
+  function crossed(a, b) {
+    if (reducedMotion) return false;
+    const d = state.data, ev = [];
+    for (const f of d.refits) if (f.step != null && f.step > a && f.step <= b) ev.push([f.step, 0, "sync", f]);
+    // reviews on one step make one pause (organic-3 has 55 on its last), showing the last of them
+    const byStep = new Map();
+    for (const v of d.reviews) if (v.step > a && v.step <= b) byStep.set(v.step, { ...v, count: (byStep.get(v.step)?.count || 0) + 1 });
+    for (const v of byStep.values()) ev.push([v.step, 1, "verify", v]);
+    for (const r of d.runs) if (r.steps[0] > a && r.steps[0] <= b) ev.push([r.steps[0], 2, "rehearse", r]);
+    if (!ev.length) return false;
+    ev.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const at = ev[ev.length - 1][0];
+    video.currentTime = at / d.fps + 0.001;
+    dir.last = at;
+    update(at);
+    return hold(ev.map((e) => [e[2], e[3]]));
+  }
+  // Play from where the replay stands: at the very start, the Planner and the Reconstructor go first.
+  function startPlayback() {
+    if (!reducedMotion && state.data && stepNow() === 0 && dir.last < 0) {
+      const r0 = state.data.runs[0];
+      hold([["plan"], ["reconstruct"], ...(r0 ? [["rehearse", r0]] : [])]);
+      return;
+    }
+    tryPlay();
   }
   function seekRun(i) {
     const r = state.data.runs[i];
@@ -252,7 +404,9 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
       for (const el of itemsLane.children) el.classList.toggle("is-now", !!r && r.steps[0] >= Number(el.dataset.a) && r.steps[0] <= Number(el.dataset.b));
       showSandbox(r);
       inspect(r, step);
+      if (!video.paused) video.playbackRate = effRate(step);
     }
+    if (!dir.on) show(...phaseAt(step));
     let last = null;
     for (const [s, el] of markEls) { el.classList.remove("is-now"); if (s <= step) last = el; }
     last?.classList.add("is-now");
@@ -342,51 +496,77 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     playBtn.setAttribute("aria-pressed", String(on));
     playBtn.querySelector(".visually-hidden").textContent = on ? "Pause" : "Play";
   }
+  // A program plays for at least about MIN_EXEC seconds, so its Execute can be read: a short one runs slower than the
+  // chosen speed, never slower than the recording itself.
+  const MIN_EXEC = 1.2;
+  function effRate(step = stepNow()) {
+    const d = state.data, i = d ? runAt(step) : -1;
+    if (i < 0) return state.rate;
+    const r = d.runs[i], dur = (r.steps[1] - r.steps[0] + 1) / d.fps;
+    return Math.max(1, Math.min(state.rate, dur / MIN_EXEC));
+  }
   function tryPlay() {
-    video.playbackRate = state.rate;
+    video.playbackRate = effRate();
     video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }
+  // The play button: during one of the director's pauses the replay counts as playing; pressing it freezes the pause.
   playBtn.addEventListener("click", () => {
-    if (video.paused) { state.userPaused = false; tryPlay(); }
+    if (dir.on) {
+      state.userPaused = !state.userPaused;
+      if (state.userPaused) freezeHold(); else thawHold();
+      setPlaying(!state.userPaused);
+      return;
+    }
+    if (video.paused) { state.userPaused = false; startPlayback(); }
     else { state.userPaused = true; video.pause(); }
   });
-  video.addEventListener("pause", () => setPlaying(false));
+  video.addEventListener("pause", () => setPlaying(dir.on && !state.userPaused));
   video.addEventListener("play", () => setPlaying(true));
   video.addEventListener("ended", () => setPlaying(false));
   video.addEventListener("seeked", () => update());
-  video.addEventListener("loadedmetadata", () => { video.playbackRate = state.rate; });
-  // Follow the video frame by frame while it plays.
+  video.addEventListener("loadedmetadata", () => { video.playbackRate = effRate(); });
+  // Follow the video frame by frame while it plays, stopping at the moments the director holds on.
+  const tick = () => {
+    if (video.paused || !state.data) return;
+    const s = stepNow();
+    if (!crossed(dir.last, s)) { dir.last = s; update(s); }
+  };
   const follow = () => {
-    if (!video.paused) update();
+    tick();
     if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(follow);
     else requestAnimationFrame(follow);
   };
   if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(follow);
   else requestAnimationFrame(follow);
-  video.addEventListener("timeupdate", () => { if (!("requestVideoFrameCallback" in video)) return; update(); });
+  video.addEventListener("timeupdate", () => { if (!("requestVideoFrameCallback" in video)) return; tick(); });
 
   for (const b of root.querySelectorAll("[data-th-speed] button")) {
     b.addEventListener("click", () => {
+      const was = state.rate;
       state.rate = Number(b.dataset.rate);
-      video.playbackRate = state.rate;
+      video.playbackRate = effRate();
+      if (dir.timer) { freezeHold(); dir.left *= holdScale() / holdScale(was); thawHold(); }   // rescale what is left
+      else if (dir.on) dir.left *= holdScale() / holdScale(was);
       for (const x of root.querySelectorAll("[data-th-speed] button")) x.setAttribute("aria-pressed", String(x === b));
     });
   }
   $("[data-th-prev]").addEventListener("click", () => seekRun(Math.max(0, state.run - 1)));
   $("[data-th-next]").addEventListener("click", () => seekRun(Math.min(state.data.runs.length - 1, state.run + 1)));
 
-  // Play while the theatre is in view (not under reduced motion, and not after the reader paused it).
+  // Play while the theatre is in view (not under reduced motion, and not after the reader paused it); a pause of the
+  // director's waits while it is out of view.
   new IntersectionObserver((entries) => {
     state.inView = entries[0].isIntersecting;
-    if (!state.inView) { if (!video.paused) video.pause(); return; }
-    if (!reducedMotion && !state.userPaused && video.paused) tryPlay();
-  }, { threshold: 0.3 }).observe(video);
+    if (!state.inView) { freezeHold(); if (!video.paused) video.pause(); return; }
+    if (reducedMotion || state.userPaused) return;
+    if (dir.on) thawHold(); else if (video.paused) startPlayback();
+  }, { threshold: 0.2 }).observe(root.querySelector(".th-stage"));   // the screens and the panel: reading the panel keeps it going
 
   const start = tasks.find((t) => t.slug === "stacking") || tasks[0];
   await selectTask(start.slug);
   return {
     select(slug) {
-      root.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      showReplay();
       state.userPaused = false;
       return selectTask(slug, { play: true });
     },

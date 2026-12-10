@@ -325,18 +325,36 @@ html:not(.is-ready) .world-still, html:not(.is-ready) .world-canvas { transform:
   transform: translateY(calc(-50% + (1 - var(--a, 0)) * 22px)); }
 .hero-end::before { content: ""; position: absolute; inset: -14% 4% -16%; z-index: -1; pointer-events: none;
   background: radial-gradient(50% 50% at 50% 50%, rgba(2, 5, 9, 0.8), rgba(2, 5, 9, 0.46) 55%, rgba(2, 5, 9, 0) 100%); filter: blur(18px); }
-/* Behind it, the film's own rehearsal shot (frame 618: the robot, its blue sandbox twin reaching for the tube, the
-   bottles and the rack), dimmed, and fading at the bottom into the grid the page goes on over (the owner, 2026-12-10:
-   "背景有点空空的", then chose this from three mock-ups). The picture is asked for only once the film is past frame 560
-   and the reader is near it (hero.js: .is-late), so it never competes with the opening's frames and a reload further
-   down fetches nothing; reduced motion keeps its still. */
-.hero-end-bg { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--a, 0);
-  filter: brightness(0.62) saturate(0.95);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 96%); mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 96%); }
-.is-late .hero-end-bg { background: linear-gradient(180deg, rgba(2, 5, 10, 0.55), rgba(2, 5, 10, 0.25) 45%, rgba(2, 5, 10, 0.6)),
-  url("../media/hero/frames/l/0618.webp") 50% 50% / cover no-repeat; }
-/* a portrait phone sees a quarter of the frame's width: the twin's arm and the tube it reaches for, left of the middle */
-@media (max-aspect-ratio: 3/4) { .is-late .hero-end-bg { background-position: 0 0, 28% 50%; } }
+/* Behind it, the shown runs laid on the sandbox floor (the owner, 2026-12-10: "背景有点空空的"; the film's frame 618
+   went up that morning and read as "awkward", so "换成那个任务铺在地板那个设计吧", and "铺在地板要动态滚动"). One
+   atlas (scripts/make_floor_atlas.py: each run's first and last frames outlined orange, four of its rehearsal pictures
+   outlined blue, transparent gaps over the grid) repeats on a plane tilted under the horizon, and the plane's strip
+   glides toward the reader by one atlas height a cycle: a transform only, so the compositor moves it. It moves only
+   while the closing screen is on, and fades at the horizon and at the bottom, so the page's grid goes on below without
+   a seam. The atlas is asked for only once the film is past frame 560 and the reader is near it (hero.js: .is-late),
+   so it never competes with the opening's frames and a reload further down fetches nothing; reduced motion keeps the
+   film's still and never asks for it. --aw: the atlas's width on screen (eight tiles), --ah its height. */
+.hero-end-bg { --aw: 1376px; --ah: calc(var(--aw) * 1608 / 2784);
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--a, 0); overflow: hidden;
+  perspective: 1600px; perspective-origin: 50% 20%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 57%, #000 72%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 57%, #000 72%, #000 84%, transparent 100%); }
+.hero-end-bg .floor { position: absolute; left: 50%; top: 58%; width: 250vw; margin-left: -125vw; height: 130%;
+  transform: rotateX(62deg); transform-origin: 50% 0; overflow: hidden; }
+.hero-end-bg .floor-strip { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ah)); bottom: 0; opacity: 0.9;
+  animation: floor-glide 40s linear infinite paused; will-change: transform; }
+.is-late .hero-end-bg .floor-strip { background: url("../media/hero/floor_atlas.webp") 50% 0 / var(--aw) var(--ah) repeat; }
+.hero-stage:not(.is-gone) .hero-end-bg.is-on .floor-strip { animation-play-state: running; }
+@keyframes floor-glide { to { transform: translate3d(0, var(--ah), 0); } }
+/* a phone: the closing screen stands in the lower half, so the floor rises to fill the upper half behind it */
+@media (max-width: 760px) {
+  .hero-end-bg { --aw: 1032px; perspective: 900px; perspective-origin: 50% 0%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 14%, #000 34%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, transparent 14%, #000 34%, #000 80%, transparent 100%); }
+  .hero-end-bg .floor { top: 16%; width: 400vw; margin-left: -200vw; height: 120%; }
+  .hero-end-bg .floor-strip { opacity: 0.72; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-end-bg .floor-strip { animation: none; } }
 .hero-end .hero-name { font-size: clamp(56px, 9.6vw, 150px); font-weight: 700; line-height: 0.96; letter-spacing: -0.045em; }
 .hero-end .hero-motto { margin: clamp(10px, 1.3vw, 18px) 0 0; font-size: clamp(18px, 1.9vw, 28px); font-weight: 400; letter-spacing: -0.01em; color: rgba(238, 244, 248, 0.78); }
 .hero-end .hero-paper { margin: clamp(18px, 2.8vh, 30px) auto 0; max-width: min(1120px, 100%); font-size: clamp(17px, 1.75vw, 25px); font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
@@ -739,19 +757,35 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .theatre-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px 48px; align-items: end; margin-bottom: 28px; }
 @media (max-width: 1000px) { .theatre-head { grid-template-columns: minmax(0, 1fr); } }
 .theatre code { color: var(--th-ink); }
-.th-tasks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+/* the lead's agents, in the side panel's colours */
+.theatre-head b { font-weight: 600; }
+.theatre-head .k-ink { color: #fff; } .theatre-head .k-sim { color: var(--th-sim); } .theatre-head .k-pass { color: var(--th-ok); } .theatre-head .k-real { color: var(--th-real); }
+.th-wall { scroll-margin-top: calc(var(--nav-h) + 24px); }
+/* The wall: a row per benchmark (its name and robot on the left), a live tile per task (the owner, 2026-12-10, after
+   AMP's galleries). A tile: the run's loop, its speed-up top left, how it ended top right, the task's name below. */
+.th-wall { display: grid; gap: 14px; margin-top: 8px; }
+.wall-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; }
+.wall-env { margin: 0; font-family: var(--display); line-height: 1.3; }
+.wall-env b { display: block; font-size: 16px; font-weight: 600; color: #fff; }
+.wall-env span { font-size: 13px; color: var(--th-ink-3); }
+.wall-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .th-task {
   all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-rows: auto auto; border-radius: 12px; overflow: hidden;
-  background: var(--th-panel); border: 1px solid var(--th-rule); transition: border-color 0.15s, transform 0.15s;
+  background: var(--th-panel); border: 1px solid var(--th-rule); transition: border-color 0.15s, box-shadow 0.15s;
 }
-.th-task img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; opacity: 0.55; transition: opacity 0.2s, transform 0.4s ease; }
-.th-task:hover img { transform: scale(1.04); }
-.th-task span { padding: 8px 10px 9px; font-family: var(--display); font-size: 13.5px; font-weight: 600; line-height: 1.2; color: var(--th-ink-2); }
-.th-task small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: var(--th-ink-3); }
-.th-task:hover img, .th-task[aria-selected="true"] img { opacity: 1; }
-.th-task:hover span { color: var(--th-ink); }
+.tile-media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #02070e; }
+.tile-media video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; transition: opacity 0.2s; }
+.tile-media i { position: absolute; top: 8px; padding: 3px 8px; border-radius: 999px; font: 600 11.5px/1.2 var(--display); font-style: normal;
+  color: #fff; background: rgba(2, 7, 14, 0.72); backdrop-filter: blur(4px); }
+.tile-speed { left: 8px; color: var(--th-ink-2) !important; }
+.tile-end { right: 8px; }
+.tile-end.is-ok { color: var(--th-ok) !important; }
+.tile-end.is-part { color: var(--th-warn) !important; }
+.tile-name { padding: 9px 12px 10px; font-family: var(--display); font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--th-ink-2); }
+.th-task:hover video, .th-task[aria-selected="true"] video { opacity: 1; }
+.th-task:hover .tile-name { color: var(--th-ink); }
 .th-task[aria-selected="true"] { border-color: var(--th-sim); box-shadow: 0 0 0 1px var(--th-sim), 0 10px 30px rgba(0, 0, 0, 0.35); }
-.th-task[aria-selected="true"] span { color: #fff; }
+.th-task[aria-selected="true"] .tile-name { color: #fff; }
 .th-task:focus-visible { outline: 2px solid var(--th-real); outline-offset: 2px; }
 .th-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 22px 0 16px; }
 .th-instruction { margin: 0; font-family: var(--display); font-size: clamp(18px, 1.7vw, 23px); font-weight: 600; letter-spacing: -0.015em; color: #fff; }
@@ -787,6 +821,49 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .th-verdict.is-pass { color: var(--th-ok); border-color: rgba(67, 209, 154, 0.5); }
 .th-verdict.is-fail { color: var(--th-warn); border-color: rgba(242, 193, 78, 0.5); }
 .th-screen.is-sim .th-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-family: var(--display); font-size: 14px; color: var(--th-ink-3); }
+/* The side panel (panel.js; the owner, 2026-12-10: "架构图做回放的侧栏"): the loop's diagram, the parts at work lit, the
+   live edges flowing; under it the phase and a sentence about this run now. Beside the screens on a wide screen, under
+   them below 1100 px (diagram and words side by side), stacked on a phone. */
+.th-stage { display: grid; grid-template-columns: minmax(0, 1fr) 318px; gap: 20px; align-items: start; }
+.th-stage .th-screens { width: 100%; }
+.th-panel { box-sizing: border-box; padding: 14px 16px 16px; border-radius: 14px; background: var(--th-panel); border: 1px solid var(--th-rule); }
+.pn-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pn-n { opacity: 0.34; transition: opacity 0.35s ease; }
+.pn-n.is-on { opacity: 1; }
+.pn-t { fill: var(--th-ink); font: 600 12.5px var(--display); }
+.pn-s { fill: var(--th-ink-3); font: 500 10.5px var(--display); }
+.pn-m { fill: var(--th-sim); font: 500 10.5px var(--mono); }
+.pn-card { fill: var(--th-panel-2); stroke: rgba(238, 243, 248, 0.35); stroke-width: 1.2; }
+.pn-sbx { stroke: rgba(143, 208, 255, 0.45); stroke-width: 1.2; }
+.pn-fork { fill: rgba(2, 7, 14, 0.5); stroke-width: 1.4; }
+.pn-fork.fail { stroke: var(--th-bad); } .pn-fork.pass { stroke: var(--th-ok); }
+.pn-x { font: 700 15px var(--display); } .pn-x.fail { fill: var(--th-bad); } .pn-x.pass { fill: var(--th-ok); }
+.pn-robot { fill: rgba(245, 155, 69, 0.1); stroke: var(--th-real); stroke-width: 1.4; }
+.pn-e { fill: none; stroke: rgba(143, 208, 255, 0.2); stroke-width: 1.6; transition: stroke 0.35s ease; }
+.pn-e.is-on { stroke-width: 2.2; stroke-dasharray: 6 5; animation: pn-flow 0.9s linear infinite; }
+.pn-e.is-on.ink { stroke: var(--th-ink); } .pn-e.is-on.sim { stroke: var(--th-sim); } .pn-e.is-on.pass { stroke: var(--th-ok); }
+.pn-e.is-on.real { stroke: var(--th-real); } .pn-e.is-on.review { stroke: var(--th-review); }
+@keyframes pn-flow { to { stroke-dashoffset: -11; } }
+@media (prefers-reduced-motion: reduce) { .pn-e.is-on { animation: none; stroke-dasharray: none; } }
+.pn-phase { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 4px; font-family: var(--display); }
+.pn-phase b { font-family: var(--title); font-size: 21px; font-weight: 650; letter-spacing: -0.015em; }
+.pn-phase span { font-size: 12.5px; color: var(--th-ink-3); }
+.pn-phase .t-ink { color: #fff; } .pn-phase .t-sim { color: var(--th-sim); } .pn-phase .t-pass { color: var(--th-ok); }
+.pn-phase .t-real { color: var(--th-real); } .pn-phase .t-review { color: var(--th-review); }
+.pn-text { margin: 0; min-height: 5.8em; font-family: var(--display); font-size: 14px; line-height: 1.45; color: var(--th-ink-2); }
+.pn-text code { font-size: 12.5px; color: var(--th-ink); overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .th-stage { grid-template-columns: minmax(0, 1fr); }
+  .th-panel { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 6px 22px; align-items: center; }
+  .pn-fig { grid-row: span 2; }
+  .pn-phase { margin-top: 0; align-self: end; }
+  .pn-text { align-self: start; }
+}
+@media (max-width: 640px) {
+  .th-panel { grid-template-columns: minmax(0, 1fr); }
+  .pn-fig { grid-row: auto; max-width: 320px; margin-inline: auto; }
+  .pn-phase { margin-top: 8px; }
+}
 .th-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; }
 .th-play { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #061222; }
 .th-play svg { width: 18px; height: 18px; fill: currentColor; }
@@ -870,14 +947,17 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .th-note { margin: 22px 0 0; max-width: 100ch; font-size: 14px; line-height: 1.5; color: var(--th-ink-3); }
 .th-loading { padding: 40px 0; font-family: var(--display); color: var(--th-ink-3); }
 @media (max-width: 1100px) {
-  .th-tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wall-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .wall-env b, .wall-env span { display: inline; margin-right: 8px; }
   .th-inspector { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 }
 @media (max-width: 760px) {
   .theatre { padding: 72px 0 64px; margin-top: 96px; }
   .theatre-inner { padding-inline: 16px; }
-  .th-tasks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 6px; margin-inline: -16px; padding-inline: 16px; }
-  .th-task { flex: 0 0 136px; scroll-snap-align: start; }
+  .wall-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile-name { padding: 7px 9px 8px; font-size: 13px; }
+  .tile-media i { top: 6px; padding: 2px 7px; font-size: 10.5px; }
+  .tile-speed { left: 6px; } .tile-end { right: 6px; }
   .th-screens { flex-direction: column; max-width: none; }
   .th-screen.is-real, .th-screen.is-sim { flex: none; width: 100%; }
   .th-step-nav { margin-left: 0; width: 100%; }
@@ -1283,18 +1363,6 @@ a.pill:hover { border-color: var(--ink-3); }
 .tile-seam input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 @media (max-width: 900px) { .insight-tiles { grid-template-columns: minmax(0, 1fr); } }
 
-/* How it works: the architecture, step by step. */
-.method { margin-top: clamp(110px, 14vh, 170px); }
-.arch { margin: 0; padding: clamp(14px, 2vw, 26px); border-radius: 22px; background: var(--panel); }
-.arch-canvas svg { display: block; width: 100%; height: auto; font-family: var(--display); overflow: visible; }
-@media (max-width: 760px) { .arch-canvas { overflow-x: auto; scrollbar-width: none; } .arch-canvas::-webkit-scrollbar { display: none; } .arch-canvas svg { width: 760px; max-width: none; } }
-.arch-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 26px; align-items: center; margin-top: 8px; padding: 0 6px; }
-.arch-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
-.arch-steps button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; font-family: var(--display); font-size: 13.5px; font-weight: 600; color: var(--ink-2); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
-.arch-steps button.is-on { color: var(--on-ink, #fff); background: var(--tone, var(--twin)); box-shadow: none; }
-.arch-steps button:focus-visible { outline: 2px solid var(--twin); outline-offset: 2px; }
-.arch-cap { margin: 0; font-family: var(--display); font-size: 16px; line-height: 1.45; color: var(--ink); min-height: 2.9em; display: flex; align-items: center; }
-@media (max-width: 980px) { .arch-foot { grid-template-columns: minmax(0, 1fr); } .arch-steps { flex-wrap: wrap; } }
 .film-head { margin-top: clamp(90px, 12vh, 140px); }
 .film-title { font-size: clamp(28px, 3.4vw, 42px); font-weight: 600; letter-spacing: -0.02em; }
 
@@ -1342,38 +1410,10 @@ a.pill:hover { border-color: var(--ink-3); }
 
 .footer { margin-top: clamp(110px, 14vh, 170px); }
 :root[data-theme="dark"] .loopviz { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); }
-/* The architecture's SVG: parts dim while another step is lit; lit edges march. */
-.arch svg .card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; }
-.arch svg .card.is-strong { stroke: var(--ink-3); }
-.arch svg .at { font-size: 18px; font-weight: 600; fill: var(--ink); }
-.arch svg .as { font-size: 12.5px; fill: var(--ink-3); }
-.arch svg .aq { font-family: var(--text); font-size: 15px; font-style: italic; fill: var(--ink); }
-.arch svg .am { font-family: var(--mono); font-size: 13.5px; fill: var(--ink-2); }
-.arch svg .am-rule { fill: #f0a35f; }
-.arch svg .chip-t { font-size: 12px; font-weight: 650; fill: var(--act); }
-.arch svg .al { font-size: 13px; font-weight: 550; fill: var(--ink-3); }
-.arch svg .sbx-t { font-size: 15px; font-weight: 650; fill: #cfe3f6; }
-.arch svg .sbx-s { font-size: 12.5px; fill: #8fb2d4; }
-.arch svg .fork { fill: none; stroke-width: 2; }
-.arch svg .fork.is-fail { stroke: #f06a5f; } .arch svg .fork.is-pass { stroke: #3cc489; }
-.arch svg .fk { font-size: 13.5px; font-weight: 650; } .arch svg .fk.fail { fill: #f06a5f; } .arch svg .fk.pass { fill: #3cc489; }
-.arch svg .robot-frame { fill: none; stroke: var(--act-strong); stroke-width: 2.5; }
-.arch svg .ae { fill: none; stroke: var(--ink-3); stroke-width: 1.6; opacity: 0.55; marker-end: url(#am-mute); transition: opacity 0.3s, stroke 0.3s; }
-.arch svg .mk.mute { fill: var(--ink-3); } .arch svg .mk.ink { fill: var(--ink); } .arch svg .mk.sim { fill: var(--twin); } .arch svg .mk.real { fill: var(--act-strong); } .arch svg .mk.pass { fill: var(--holds); }
-.arch svg .ae.is-on { opacity: 1; stroke-width: 2.4; stroke-dasharray: 7 6; animation: arch-march 0.9s linear infinite; }
-.arch svg .ae.is-on.ink { stroke: var(--ink); marker-end: url(#am-ink); }
-.arch svg .ae.is-on.sim { stroke: var(--twin); marker-end: url(#am-sim); }
-.arch svg .ae.is-on.real { stroke: var(--act-strong); marker-end: url(#am-real); }
-.arch svg .ae.is-on.pass { stroke: var(--holds); marker-end: url(#am-pass); }
-@keyframes arch-march { to { stroke-dashoffset: -13; } }
-.arch svg .an { transition: opacity 0.35s; cursor: default; }
-.arch svg.is-stepping .an:not(.is-on) { opacity: 0.32; }
-.arch svg.is-stepping .ae:not(.is-on) { opacity: 0.22; }
-@media (prefers-reduced-motion: reduce) { .arch svg .ae.is-on { animation: none; } }
 .sbx-bar.is-3d [data-sbx-builder], .sbx-bar.is-3d [data-sbx-cams] { display: none; }
 .sbx-list button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 /* One rise per block, the first time it comes into view. */
-.js-reveal .paper-grid, .js-reveal .insight-title, .js-reveal .insight-def, .js-reveal .tile, .js-reveal .arch, .js-reveal .film-head,
+.js-reveal .paper-grid, .js-reveal .insight-title, .js-reveal .insight-def, .js-reveal .tile, .js-reveal .film-head,
 .js-reveal .sbx, .js-reveal .recon-results, .js-reveal .chart {
   opacity: 0; transform: translateY(22px); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -1403,7 +1443,7 @@ body { background: transparent; }
 .insight, .theatre { background: transparent; background-image: none; }
 .nav { background: rgba(2, 5, 9, 0.6); border-bottom-color: rgba(255, 255, 255, 0.06); }
 .table-scroll, .recon-results .table-scroll { background: rgba(8, 15, 24, 0.82); border-color: rgba(255, 255, 255, 0.09); }
-.chart, .overall, .arch, .tile-img, .loopviz, .sbx-view, .th-inspector > *, .acc-card { border: 1px solid rgba(255, 255, 255, 0.07); }
+.chart, .overall, .tile-img, .loopviz, .sbx-view, .th-inspector > *, .acc-card { border: 1px solid rgba(255, 255, 255, 0.07); }
 .section-title, .insight-title, .paper-title, .theatre .section-title { text-shadow: 0 2px 30px rgba(2, 5, 9, 0.7); }
 .paper-by a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); transition: border-color 0.2s, color 0.2s; }
 .paper-by a:hover { color: #fff; border-bottom-color: var(--twin); }

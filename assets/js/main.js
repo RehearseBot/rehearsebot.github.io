@@ -1,4 +1,4 @@
-// Page wiring: the film at the top and the world behind the page, the loop and the architecture, the recorded subtask, the sandbox, the charts.
+// Page wiring: the film at the top and the world behind the page, the loop, the replay with its panel, the recorded subtask, the sandbox, the charts.
 
 const params = new URLSearchParams(location.search);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,7 +37,6 @@ const start = (sel, file, method, margin) => {
   }
 })();
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
-start("[data-arch]", "./arch.js", "initArch");
 start("[data-sbx]", "./sandbox.js", "initSandbox");
 // The recorded episodes (the theatre).
 whenNear(document.querySelector("[data-theatre]"), async () => {
@@ -113,7 +112,7 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .arch, .film-head, .sbx, .recon-results, .chart");
+  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .film-head, .sbx, .recon-results, .chart");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }
