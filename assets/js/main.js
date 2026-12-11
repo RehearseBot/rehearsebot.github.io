@@ -109,10 +109,24 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
   lists.forEach((l) => seen.observe(l));
 })();
 
+// The ManiGuard pair plays while it is in view (its files are asked for the first time it is), never under reduced
+// motion, where the clips keep their first frames.
+(function initSafetyPair() {
+  const pair = document.querySelector("[data-safety-pair]");
+  if (!pair || reducedMotion) return;
+  const vids = [...pair.querySelectorAll("video")];
+  new IntersectionObserver((entries) => {
+    const on = entries[0].isIntersecting;
+    for (const v of vids) {
+      if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+    }
+  }, { threshold: 0.25 }).observe(pair);
+})();
+
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .film-head, .sbx, .recon-results, .chart");
+  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .film-head, .sbx, .recon-results, .chart, .safety");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }

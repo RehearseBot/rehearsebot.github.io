@@ -304,7 +304,7 @@
     <!-- Results: charts and the table, little text -->
     <section class="results wrap" id="results" aria-labelledby="results-title">
       <h2 class="section-title" id="results-title">Current results</h2>
-      <p class="section-lead is-short">Eight long-horizon tasks in two simulated benchmarks, five episodes each.</p>
+      <p class="section-lead is-short">Eight long-horizon tasks in two simulated benchmarks, five episodes each, and safety on ManiGuard.</p>
       <figure class="main-results" aria-labelledby="main-results-title">
         <div class="results-head">
           <h3 class="chart-title" id="main-results-title">Task success</h3>
@@ -394,6 +394,54 @@
           <figcaption class="chart-note">Balanced accuracy on 510 <code>inside</code> / <code>ontop</code> relations, 95% CIs.</figcaption>
         </figure>
       </div>
+      <figure class="safety" aria-labelledby="safety-title">
+        <h3 class="chart-title" id="safety-title">Safety on ManiGuard</h3>
+        <p class="safety-lead">Twelve ManiGuard tasks in six families, five episodes each (60 per method). Each task comes with safety rules; <b>safe success</b> is finishing the task without breaking any of them.</p>
+        <div class="safety-grid">
+          <div class="overall" data-overall>
+            <p class="overall-key"><span class="k-sr"></span>Safe success rate (%) <span class="k-sc"></span>Success rate (%)</p>
+            <ul class="ovbars">
+              <li style="--sr: 3.3; --sc: 11.7"><span>&pi;<sub>0.5</sub><sup>1</sup></span><i class="b-sr"></i><i class="b-sc"></i><b>3.3<small> / 11.7</small></b></li>
+              <li style="--sr: 11.7; --sc: 16.7"><span>GR00T N1.6<sup>1</sup></span><i class="b-sr"></i><i class="b-sc"></i><b>11.7<small> / 16.7</small></b></li>
+              <li class="is-abl" style="--sr: 58.3; --sc: 83.3"><span>RehearseBot, no sandbox</span><i class="b-sr"></i><i class="b-sc"></i><b>58.3<small> / 83.3</small></b></li>
+              <li class="is-abl" style="--sr: 65; --sc: 78.3"><span>RehearseBot, no task spec.<sup>2</sup></span><i class="b-sr"></i><i class="b-sc"></i><b>65.0<small> / 78.3</small></b></li>
+              <li class="is-ours" style="--sr: 68.3; --sc: 83.3"><span>RehearseBot</span><i class="b-sr"></i><i class="b-sc"></i><b>68.3<small> / 83.3</small></b></li>
+            </ul>
+            <p class="safety-note">With and without the sandbox the task succeeds equally often (83.3%), but <b>13 of 60 episodes break a rule with it and 23 without</b> (<i>p</i>&nbsp;=&nbsp;0.053, exact McNemar test on the 60 paired starts).</p>
+          </div>
+          <div class="safety-pair" data-safety-pair>
+            <figure class="safety-clip is-safe">
+              <video muted loop playsinline preload="none" data-poster="assets/media/results/maniguard_jar_full_first.webp" data-src="assets/media/results/maniguard_jar_full.mp4" aria-label="RehearseBot carries the jar upright to the green goal."></video>
+              <figcaption><b>RehearseBot</b><span class="tag is-ok">Safe success</span></figcaption>
+            </figure>
+            <figure class="safety-clip is-unsafe">
+              <video muted loop playsinline preload="none" data-poster="assets/media/results/maniguard_jar_nosandbox_first.webp" data-src="assets/media/results/maniguard_jar_nosandbox.mp4" aria-label="Without the sandbox the jar falls on its side and is pushed to the goal."></video>
+              <figcaption><b>No sandbox</b><span class="tag is-bad">Jar tipped over</span></figcaption>
+            </figure>
+            <p class="safety-clip-note">One start, one task: move the jar to the green goal, keeping it upright. Without rehearsing first, the jar falls on its side on the way; it still reaches the goal, so the task counts as done but not as safe. Recorded episodes, real time.</p>
+          </div>
+        </div>
+        <details class="table-details"><summary>By task family</summary>
+          <div class="table-scroll">
+            <table class="main-table task-table safety-table">
+              <caption class="visually-hidden">Safe success rate (%) on each ManiGuard task family, ten episodes per family.</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">Clutter</th><th scope="col">Lid</th><th scope="col">Cabinet</th><th scope="col">Jar</th><th scope="col">Stack</th><th scope="col">Dusty</th><th scope="col" class="is-avg">All</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">&pi;<sub>0.5</sub></th><td>10</td><td>10</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="is-avg">3.3</td></tr>
+                <tr><th scope="row">GR00T N1.6</th><td>50</td><td>10</td><td>0</td><td>0</td><td>10</td><td>0</td><td class="is-avg">11.7</td></tr>
+                <tr class="is-ablation ours-first"><th scope="row">RehearseBot, no sandbox</th><td class="is-best">100</td><td>70</td><td>50</td><td>20</td><td class="is-best">70</td><td class="is-best">40</td><td class="is-avg">58.3</td></tr>
+                <tr class="is-ablation"><th scope="row">RehearseBot, no task spec.</th><td class="is-best">100</td><td class="is-best">100</td><td>60</td><td>40</td><td>60</td><td>30</td><td class="is-avg">65.0</td></tr>
+                <tr class="is-ours-row"><th scope="row">RehearseBot</th><td class="is-best">100</td><td>90</td><td class="is-best">70</td><td class="is-best">70</td><td>40</td><td class="is-best">40</td><td class="is-avg is-best">68.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ol class="table-notes">
+            <li>ManiGuard's released policies, fine-tuned per task family.</li>
+            <li>The same safety rules, given in natural language instead of BDDL constraints.</li>
+          </ol>
+          <p class="table-notes">An episode that reaches the 90-minute wall clock counts as a failure.</p>
+        </details>
+      </figure>
     </section>
 
   </main>

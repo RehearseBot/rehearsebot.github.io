@@ -1408,13 +1408,39 @@ a.pill:hover { border-color: var(--ink-3); }
 .chart { margin: 0; padding: 24px 26px; border-radius: 18px; background: var(--panel); min-width: 0; }
 @media (max-width: 900px) { .chart-grid { grid-template-columns: minmax(0, 1fr); } .chart { padding: 20px 18px; } }
 
+/* Safety on ManiGuard: the two-series bars beside one start played with and without the sandbox. */
+.safety { margin: 26px 0 0; padding: 24px 26px 18px; border-radius: 18px; background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.07); }
+.safety-lead { max-width: 74ch; margin: -4px 0 18px; font-family: var(--text); font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.safety-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.safety .overall { margin: 0; padding: 18px 18px 16px; background: var(--paper); }
+.safety .ovbars li { grid-template-columns: max-content minmax(0, 1fr) 92px; }
+.safety .ovbars { grid-template-columns: max-content minmax(0, 1fr) 92px; }
+.safety .ovbars li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.safety .ovbars span { white-space: nowrap; font-size: 14px; }
+.safety-note { margin: 16px 0 0; font-family: var(--display); font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+.safety-note b { color: var(--ink); }
+.safety-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.safety-clip { margin: 0; min-width: 0; }
+.safety-clip video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--panel-2); }
+.safety-clip.is-safe video { box-shadow: 0 0 0 2px var(--holds); }
+.safety-clip.is-unsafe video { box-shadow: 0 0 0 2px var(--breaks); }
+.safety-clip figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-family: var(--display); font-size: 14px; color: var(--ink); }
+.safety-clip .tag { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 650; }
+.safety-clip .tag.is-ok { color: var(--holds); background: color-mix(in srgb, var(--holds) 14%, transparent); }
+.safety-clip .tag.is-bad { color: var(--breaks); background: color-mix(in srgb, var(--breaks) 14%, transparent); }
+.safety-clip-note { grid-column: 1 / -1; margin: 2px 0 0; font-family: var(--display); font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.safety .table-details ol { margin: 10px 0 0; padding-left: 20px; }
+.safety-table { min-width: 620px; }
+@media (max-width: 1000px) { .safety-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .safety { padding: 20px 16px 14px; } .safety .ovbars { grid-template-columns: minmax(0, 1fr) 84px; } .safety .ovbars li { grid-template-columns: minmax(0, 1fr) 84px; } .safety .ovbars span { white-space: normal; } }
+
 .footer { margin-top: clamp(110px, 14vh, 170px); }
 :root[data-theme="dark"] .loopviz { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); }
 .sbx-bar.is-3d [data-sbx-builder], .sbx-bar.is-3d [data-sbx-cams] { display: none; }
 .sbx-list button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 /* One rise per block, the first time it comes into view. */
 .js-reveal .paper-grid, .js-reveal .insight-title, .js-reveal .insight-def, .js-reveal .tile, .js-reveal .film-head,
-.js-reveal .sbx, .js-reveal .recon-results, .js-reveal .chart {
+.js-reveal .sbx, .js-reveal .recon-results, .js-reveal .chart, .js-reveal .safety {
   opacity: 0; transform: translateY(22px); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .js-reveal .is-in { opacity: 1 !important; transform: none !important; }
