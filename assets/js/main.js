@@ -123,6 +123,25 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
   }, { threshold: 0.25 }).observe(pair);
 })();
 
+// The citation's button copies the BibTeX entry; where the clipboard is refused it selects the entry instead.
+(function initCite() {
+  const button = document.querySelector("[data-copy]"), code = document.querySelector("[data-bibtex]");
+  if (!button || !code) return;
+  const label = button.querySelector("span"), idle = label.textContent;
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(code);
+      label.textContent = "Selected";
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = idle; }, 2000);
+  });
+})();
+
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;

@@ -42,7 +42,7 @@
       <a href="#results">Results</a>
     </div>
     <div class="nav-pills" aria-label="Film, X, arXiv and code">
-      <button class="pill is-small" type="button" data-film aria-haspopup="dialog">Film</button><a class="pill is-small" href="https://x.com/jixinyan831/status/2130813900249583786" target="_blank" rel="noopener" aria-label="The launch thread on X">X</a><span class="pill is-soon is-small" aria-disabled="true">arXiv</span><span class="pill is-soon is-small" aria-disabled="true">Code</span>
+      <button class="pill is-small" type="button" data-film aria-haspopup="dialog">Film</button><a class="pill is-small" href="https://x.com/jixinyan831/status/2130813900249583786" target="_blank" rel="noopener" aria-label="The launch thread on X">X</a><a class="pill is-small" href="https://arxiv.org/abs/2612.24939" target="_blank" rel="noopener" aria-label="The paper on arXiv">arXiv</a><span class="pill is-soon is-small" aria-disabled="true">Code</span>
     </div>
   </nav>
 
@@ -136,7 +136,7 @@
             <div class="hero-links">
           <button class="pill" type="button" data-film aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Film<small>2:19</small></button>
           <a class="pill" href="https://x.com/jixinyan831/status/2130813900249583786" target="_blank" rel="noopener" aria-label="The launch thread on X">X<small>thread</small></a>
-          <span class="pill is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>arXiv<small>soon</small></span>
+          <a class="pill" href="https://arxiv.org/abs/2612.24939" target="_blank" rel="noopener" aria-label="The paper on arXiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>arXiv</a>
           <span class="pill is-soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>Code<small>soon</small></span>
             </div>
           </div>
@@ -151,7 +151,7 @@
       <div class="paper-grid">
         <div class="paper-abstract">
           <h2 id="abstract-title">Abstract</h2>
-          <p>Coding agents iterate rapidly by testing programs in cheap, resettable sandboxes. On a robot, trial and error in the physical scene can be costly and irreversible. We envision that a physical sandbox, an environment isolated from the real world in which a robot can rehearse a program, predict its outcome, and receive feedback before acting, can bring this loop to robotics and make long-horizon execution more stable and safe. We introduce RehearseBot, a multi-agent framework that reconstructs observed scenes into physical sandboxes to rehearse and refine robot programs prior to physical execution. Three designs realize this: (1) a shared formal specification unifies task-relevant modeling, deterministic rehearsal checks, and vision-corroborated progress verification; (2) fast–slow synchronization updates objects' poses with asynchronous physics refinement to curb drift; and (3) repairs that worked become skills for later episodes. Preliminary results show that RehearseBot achieves the highest task success with fewer robot executions on two simulated benchmarks. Rehearsal failures in the physical sandboxes reliably predict actual execution failures; and replacing formal specifications with natural language degrades both this predictiveness and overall task success.</p>
+          <p>Coding agents iterate rapidly by testing programs in cheap, resettable sandboxes. On a robot, trial and error in the real scene can be costly and irreversible. We introduce RehearseBot, a multi-agent framework that reconstructs observed scenes into physical sandboxes, environments isolated from the real world in which a robot rehearses a program, predicts its outcome, and receives feedback before acting. A shared formal task specification unifies task-relevant modeling, deterministic checks of task conditions and safety constraints during rehearsal, and vision-corroborated progress assessment; fast–slow synchronization updates object poses and asynchronously refines physics to curb drift; and repairs that work become skills for later episodes. We evaluate RehearseBot on eight long-horizon tasks and twelve safety tasks across three simulated benchmarks. On the long-horizon tasks, it achieves 75% task success versus 40% for the strongest baseline, while requiring 27% fewer robot executions per completed subtask than a no-sandbox variant. Formal task specifications improve rehearsal feedback and task success over natural-language specifications in these experiments. On ManiGuard, RehearseBot achieves 68.3% safe success versus 11.7% for the best fine-tuned policy.</p>
         </div>
         <figure class="loopviz" data-loopviz aria-label="The loop at a glance">
           <div class="lv-screen">
@@ -442,6 +442,26 @@
           <p class="table-notes">An episode that reaches the 90-minute wall clock counts as a failure.</p>
         </details>
       </figure>
+    </section>
+
+    <!-- The citation (the owner, 16 December 2026: "加上之后可以push"), arXiv's own entry with a short key -->
+    <section class="cite wrap" id="cite" aria-labelledby="cite-title">
+      <div class="cite-head">
+        <h2 class="chart-title" id="cite-title">Cite</h2>
+        <button type="button" class="copy" data-copy><span aria-live="polite">Copy BibTeX</span></button>
+      </div>
+      <pre tabindex="0" aria-label="BibTeX entry"><code data-bibtex>@misc{yan2026rehearsebot,
+  title         = {RehearseBot: Specification-Grounded Rehearsal in Physical
+                   Sandboxes for Agentic Manipulation},
+  author        = {Jixin Yan and Simon Sinong Zhan and Yiyan Peng and
+                   Feishi Wang and Changhe Chen and Xiangyu Shi and
+                   Philip Wang and Ruohan Zhang and Manling Li and Qi Zhu},
+  year          = {2026},
+  eprint        = {2612.24939},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.24939}
+}</code></pre>
     </section>
 
   </main>

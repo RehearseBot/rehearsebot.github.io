@@ -651,9 +651,13 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 
 
 /* Cite */
-.cite-box { position: relative; margin-top: 24px; }
-.cite-box pre { margin: 0; padding: 22px 24px; border-radius: 16px; background: var(--panel); font-size: 14px; line-height: 1.6; overflow-x: auto; }
-.copy { position: absolute; top: 14px; right: 14px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.cite { margin-top: clamp(64px, 9vh, 110px); }
+.cite-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.cite-head .chart-title { margin: 0; }
+.cite pre { margin: 0; padding: 20px 24px; border-radius: 16px; background: var(--panel); color: var(--ink-2); font-size: 14px; line-height: 1.6; overflow-x: auto; }
+.copy { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.copy:hover { border-color: var(--ink-3); }
+@media (max-width: 640px) { .cite pre { padding: 16px; font-size: 12px; } }
 
 .footer { margin-top: 120px; padding-top: 28px; padding-bottom: 56px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 15px; }
 .footer p { max-width: 80ch; margin: 0; }
@@ -1305,7 +1309,7 @@ a.pill:hover { border-color: var(--ink-3); }
 @media (max-width: 760px) { .nav-pills { margin-left: auto; } }
 /* four pills since the X link (9 December 2026): a little tighter on a phone so they keep clear of the wordmark */
 @media (max-width: 420px) { .nav-pills { gap: 4px; } .nav-pills .pill.is-small { padding: 0 9px; } }
-/* below 380 px the nav keeps only what works: arXiv and Code are still placeholders ("soon") and stay on the closing screen */
+/* below 380 px the nav keeps only what works: Code is still a placeholder ("soon") and stays on the closing screen */
 @media (max-width: 379px) { .nav-pills .pill.is-soon { display: none; } }
 
 .section-lead.is-short { font-size: 19px; margin: 14px 0 40px; }
