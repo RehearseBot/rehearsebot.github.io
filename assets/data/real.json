@@ -1,0 +1,43 @@
+{
+ "parts": {
+  "isolated": [
+   0.0,
+   10.8
+  ],
+  "checkable": [
+   10.8,
+   16.533
+  ],
+  "faithful": [
+   16.533,
+   22.933
+  ]
+ },
+ "tries": [
+  {
+   "n": 5,
+   "at": 0.0,
+   "end": 1.933
+  },
+  {
+   "n": 6,
+   "at": 2.933,
+   "end": 6.767
+  },
+  {
+   "n": 7,
+   "at": 7.767,
+   "end": 9.8
+  }
+ ],
+ "passed": 14.933,
+ "facts": {
+  "instruction": "Stack the three bowls into one tower inside the red tape square, with the Rubik's cube in the top bowl.",
+  "speed": 10.0,
+  "total_s": 467.1,
+  "moving_s": 109.0,
+  "before_first_motion_s": 400.6,
+  "rehearsals": 27,
+  "real_motions": 7
+ }
+}

@@ -1,4 +1,4 @@
-// Page wiring: the film at the top and the world behind the page, the loop, the replay with its panel, the recorded subtask, the sandbox, the charts.
+// Page wiring: the film at the top and the world behind the page, the loop, the sandbox's idea on the real robot's run, the replay with its panel, the scenes, the charts.
 
 const params = new URLSearchParams(location.search);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,6 +37,7 @@ const start = (sel, file, method, margin) => {
   }
 })();
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
+start("[data-idea]", "./idea.js", "initIdea");
 start("[data-sbx]", "./sandbox.js", "initSandbox");
 // The recorded episodes (the theatre).
 whenNear(document.querySelector("[data-theatre]"), async () => {
@@ -53,50 +54,16 @@ if (params.has("debug")) window.__stages = stages;
 // The film opens in a dialog; its video loads only then.
 import("./film.js").then((m) => m.initFilm()).catch((err) => console.error("The film could not start:", err));
 
-// The camera-and-sandbox seam on the "faithful" picture.
-for (const seam of document.querySelectorAll("[data-seam]")) {
-  const range = seam.querySelector("input");
-  range.addEventListener("input", () => seam.style.setProperty("--seam", `${range.value}%`));
-}
-
-// Task success: one metric or both; a task's column lit under the pointer.
-(function initResults() {
-  const table = document.querySelector("[data-task-table]");
-  if (!table) return;
-  const unit = document.querySelector("[data-metric-unit]");
-  const units = {
-    both: unit.textContent,
-    sr: "Success rate (%), five episodes per task. Best in bold. A task's name opens its recording.",
-    score: "Native score of subtask progress (0–100), five episodes per task. Best in bold. A task's name opens its recording.",
-  };
-  for (const b of document.querySelectorAll("[data-metric] button")) {
-    b.addEventListener("click", () => {
-      const m = b.dataset.metric;
-      if (m === "both") delete table.dataset.show; else table.dataset.show = m;
-      for (const td of table.querySelectorAll("td[data-sr]")) td.style.setProperty("--bar", m === "score" ? td.dataset.score : td.dataset.sr);
-      for (const x of document.querySelectorAll("[data-metric] button")) x.setAttribute("aria-pressed", String(x === b));
-      unit.textContent = units[m];
+// The main result's picture; a column opens its task's run in the replay.
+whenNear(document.querySelector("[data-suite-root]"), async () => {
+  try {
+    stages.suite = await (await import("./results.js")).initSuite(document.querySelector("[data-suite-root]"), {
+      onPick: (slug) => { if (stages.theatre) stages.theatre.select(slug); else location.hash = "#episodes"; },
     });
+  } catch (err) {
+    console.error("The results could not start:", err);
   }
-  const head = [...table.querySelectorAll("thead tr:last-child th")];
-  table.addEventListener("pointerover", (e) => {
-    const cell = e.target.closest("td, th");
-    table.querySelectorAll(".is-hover").forEach((x) => x.classList.remove("is-hover"));
-    if (!cell || cell.closest(".env-head")) return;
-    const col = [...cell.parentElement.children].indexOf(cell);
-    if (col < 1) return;
-    head[col]?.classList.add("is-hover");
-    for (const row of table.tBodies[0].rows) row.children[col]?.classList.add("is-hover");
-  });
-  table.addEventListener("pointerleave", () => table.querySelectorAll(".is-hover").forEach((x) => x.classList.remove("is-hover")));
-  for (const a of table.querySelectorAll("[data-watch]")) {
-    a.addEventListener("click", (e) => {
-      if (!stages.theatre) return; // until the theatre has started, the link just scrolls there
-      e.preventDefault();
-      stages.theatre.select(a.dataset.watch);
-    });
-  }
-})();
+});
 
 // The bars grow once, when they come into view.
 (function initBars() {
@@ -108,6 +75,26 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
   }, { threshold: 0.4 });
   lists.forEach((l) => seen.observe(l));
 })();
+
+// The still pictures of the recorded clips are asked for as the reader comes near, so that the opening's film has a slow
+// connection to itself. (The film dialog sets its own.)
+for (const v of document.querySelectorAll("section video[data-poster]")) whenNear(v, () => { v.poster = v.dataset.poster; });
+const idea = document.querySelector("[data-idea]");
+whenNear(idea, () => idea.classList.add("is-near"));
+
+// The real robot's run plays, silent, while it is in view, and is asked for only then; the reader's own pause stays.
+for (const v of document.querySelectorAll("[data-play-in-view]")) {
+  let own = false;
+  const load = () => { if (!v.src) v.src = v.dataset.src; };
+  v.addEventListener("play", load);
+  v.addEventListener("pause", () => { own = v.dataset.auto !== "1"; });
+  if (reducedMotion) { whenNear(v, () => { v.preload = "metadata"; load(); }, "200px"); continue; }
+  new IntersectionObserver((entries) => {
+    const on = entries[0].isIntersecting;
+    if (on && !own) { load(); v.dataset.auto = "0"; v.play().catch(() => {}); }
+    else if (!on && !v.paused) { v.dataset.auto = "1"; v.pause(); }
+  }, { threshold: 0.35 }).observe(v);
+}
 
 // The ManiGuard pair plays while it is in view (its files are asked for the first time it is), never under reduced
 // motion, where the clips keep their first frames.
@@ -145,7 +132,7 @@ for (const seam of document.querySelectorAll("[data-seam]")) {
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .insight-title, .insight-def, .tile, .film-head, .sbx, .recon-results, .chart, .safety");
+  const els = document.querySelectorAll(".paper-grid, .idea, .real-grid, .sbx, .recon-results, .suite, .chart-grid, .safety");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }
