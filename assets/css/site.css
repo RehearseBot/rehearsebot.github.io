@@ -755,14 +755,14 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .theatre-head b { font-weight: 600; }
 .theatre-head .k-ink { color: var(--th-ink); } .theatre-head .k-sim { color: var(--th-sim); } .theatre-head .k-pass { color: var(--th-ok); } .theatre-head .k-real { color: var(--th-real); }
 .th-wall { scroll-margin-top: calc(var(--nav-h) + 24px); }
-/* The wall: thirty-one live tiles, one per task (the owner, 2026-12-10, after AMP's galleries), the real robot's among
-   them; eight to a row, so that with the line in the last cell they fill four rows; the task's name over its picture's
+/* The wall: forty-three live tiles, one per task (the owner, 2026-12-10, after AMP's galleries), the real robot's among
+   them; nine to a row, so that with the line in the last two cells they fill five rows (four or three to a row fill up too); the task's name over its picture's
    foot, a score only where the run failed. */
 .th-wall { display: grid; gap: 14px; margin-top: 8px; }
 .wall-pick { justify-self: start; }
 .wall-pick small { margin-left: 3px; font-size: 12px; font-weight: 500; opacity: 0.86; }
-.wall-tiles { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
-.wall-end { align-self: end; margin: 0; padding: 0 4px 4px 8px; font-family: var(--display); font-size: 13px; line-height: 1.4; color: var(--ink-3); text-wrap: balance; }
+.wall-tiles { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.wall-end { grid-column: span 2; align-self: end; margin: 0; padding: 0 4px 4px 8px; font-family: var(--display); font-size: 13px; line-height: 1.4; color: var(--ink-3); text-wrap: balance; }
 .th-task { all: unset; box-sizing: border-box; cursor: pointer; position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 3; border-radius: 10px; transition: opacity 0.25s, box-shadow 0.15s; }
 .tile-pic { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #02070e; pointer-events: none; }
 .tile-pic :is(canvas, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -952,6 +952,7 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 @media (max-width: 1100px) {
   .th-inspector { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .wall-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wall-end { grid-column: auto; }
 }
 @media (max-width: 760px) {
   .theatre-inner { padding-inline: 16px; }

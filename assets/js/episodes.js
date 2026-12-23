@@ -13,13 +13,14 @@ import { initPanel } from "./panel.js";
 
 const MEDIA = "assets/media/episodes/";
 const DATA = "assets/data/episodes/";
-const AR = { RoboDojo: [4, 3], RoboLab: [864, 480], "LIBERO-10": [1, 1], RoboTwin: [4, 3], "Real robot": [4, 3] };
-const SIM_AR = { RoboDojo: [4, 3], RoboLab: [16, 9], "LIBERO-10": [1, 1], RoboTwin: [4, 3], "Real robot": [4, 3] };
+const AR = { RoboDojo: [4, 3], RoboLab: [864, 480], "LIBERO-10": [1, 1], RoboTwin: [4, 3], ManiGuard: [1, 1], "Real robot": [4, 3] };
+const SIM_AR = { RoboDojo: [4, 3], RoboLab: [16, 9], "LIBERO-10": [1, 1], RoboTwin: [4, 3], ManiGuard: [1, 1], "Real robot": [4, 3] };
 const CAM = {
   RoboDojo: ["the head camera", "the same head camera"],
   RoboLab: ["the benchmark's camera, facing the robot", "the left shoulder camera"],
   "LIBERO-10": ["the benchmark's front camera", "the same front camera"],
   RoboTwin: ["the head camera", "the same head camera"],
+  ManiGuard: ["the benchmark's camera, facing the robot", "the same camera"],
   "Real robot": ["the camera facing the robot", "the same camera"],
 };
 const VERDICT = {
@@ -73,8 +74,9 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // The real robot's run stands on the wall among the others (the owner, 2026-12-22: "真机也是galleries里面的一部分，都是一样的").
   // No score is on its record, only that the agents ended it with every subtask marked done.
   const ending = (d) => (d.limit === null ? `Ended by ${esc(d.ended)}, after ${d.steps} steps`
-    : `${d.success ? "Succeeded" : `Did not finish, native score ${Math.round(d.score * 100)}: ended by ${esc(d.ended)}`}, after ${d.steps} of ${d.limit} steps`);
-  // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task; thirty since 21 December): one
+    : `${d.success ? `Succeeded${d.safe ? " with no safety rule broken" : ""}` : `Did not finish, native score ${Math.round(d.score * 100)}: ended by ${esc(d.ended)}`}, after ${d.steps} of ${d.limit} steps`);
+  // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task; thirty since 21 December,
+  // ManiGuard's twelve since the 23rd: "galleries没放maniguard吗？"): one
   // video holds every tile's loop (scripts/make_wall.py), each tile draws its cell of it, and its poster until it plays.
   // The tiles are the replay's task picker; a benchmark's name dims the others. Only a run that did not succeed says so.
   const wall = await (await fetch(`${DATA}wall.json`)).json();
