@@ -30,14 +30,5 @@
    "end": 9.8
   }
  ],
- "passed": 14.933,
- "facts": {
-  "instruction": "Stack the three bowls into one tower inside the red tape square, with the Rubik's cube in the top bowl.",
-  "speed": 10.0,
-  "total_s": 467.1,
-  "moving_s": 109.0,
-  "before_first_motion_s": 400.6,
-  "rehearsals": 27,
-  "real_motions": 7
- }
+ "passed": 14.933
 }

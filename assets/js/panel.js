@@ -7,7 +7,7 @@ const M = "assets/media/mascots/";
 const SVG = `
 <svg viewBox="0 0 320 344" role="img" aria-label="The loop: the Planner writes the task specification; the Reconstructor builds the physical sandbox; the Rehearser rehearses each program in forks of the sandbox and releases one to the real robot; the sandbox follows the run, and the Planner verifies progress on the real frames.">
   <defs>
-    <pattern id="pn-grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="rgba(143,208,255,0.18)" stroke-width="1"/></pattern>
+    <pattern id="pn-grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="rgba(28,102,168,0.16)" stroke-width="1"/></pattern>
   </defs>
   <g class="pn-edges">
     <path id="pe-spec" class="pn-e ink" d="M80 38 L104 40"/>
@@ -34,7 +34,7 @@ const SVG = `
     <text class="pn-t" x="52" y="214" text-anchor="middle">Reconstructor</text>
   </g>
   <g class="pn-n" id="p-sbx">
-    <rect x="100" y="116" width="118" height="116" rx="12" fill="#0f2d4f"/>
+    <rect x="100" y="116" width="118" height="116" rx="12" fill="#e4f0fa"/>
     <rect x="100" y="116" width="118" height="116" rx="12" fill="url(#pn-grid)" class="pn-sbx"/>
     <text class="pn-t" x="110" y="136">Physical sandbox</text>
     <rect x="110" y="148" width="46" height="36" rx="6" class="pn-fork fail"/><text class="pn-x fail" x="133" y="171" text-anchor="middle">✗</text>

@@ -3,7 +3,7 @@
 const params = new URLSearchParams(location.search);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The page is dark only: it is built over the film's world (hero.js).
+// One theme: the opening is the film's dark world (hero.js), the sections under it are in daylight (site.css).
 
 // ---------- Loaded as the reader comes near ----------
 function whenNear(el, run, margin = "900px") {
@@ -25,7 +25,7 @@ const start = (sel, file, method, margin) => {
     }
   }, margin);
 };
-// The film starts at once wherever the reader lands: it also draws the world behind every section (the grid, darkened),
+// The film starts at once wherever the reader lands: it also draws the floor behind every section,
 // and a reload puts the reader back mid-page, where waiting for the film to come into view left its first frame there.
 (async () => {
   const el = document.querySelector("[data-hero]");
@@ -82,20 +82,6 @@ for (const v of document.querySelectorAll("section video[data-poster]")) whenNea
 const idea = document.querySelector("[data-idea]");
 whenNear(idea, () => idea.classList.add("is-near"));
 
-// The real robot's run plays, silent, while it is in view, and is asked for only then; the reader's own pause stays.
-for (const v of document.querySelectorAll("[data-play-in-view]")) {
-  let own = false;
-  const load = () => { if (!v.src) v.src = v.dataset.src; };
-  v.addEventListener("play", load);
-  v.addEventListener("pause", () => { own = v.dataset.auto !== "1"; });
-  if (reducedMotion) { whenNear(v, () => { v.preload = "metadata"; load(); }, "200px"); continue; }
-  new IntersectionObserver((entries) => {
-    const on = entries[0].isIntersecting;
-    if (on && !own) { load(); v.dataset.auto = "0"; v.play().catch(() => {}); }
-    else if (!on && !v.paused) { v.dataset.auto = "1"; v.pause(); }
-  }, { threshold: 0.35 }).observe(v);
-}
-
 // The ManiGuard pair plays while it is in view (its files are asked for the first time it is), never under reduced
 // motion, where the clips keep their first frames.
 (function initSafetyPair() {
@@ -132,7 +118,7 @@ for (const v of document.querySelectorAll("[data-play-in-view]")) {
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .idea, .real-grid, .sbx, .recon-results, .suite, .chart-grid, .safety");
+  const els = document.querySelectorAll(".paper-grid, .idea, .sbx, .recon-results, .suite, .chart-grid, .safety");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }

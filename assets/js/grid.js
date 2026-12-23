@@ -1,7 +1,5 @@
-// The page's backdrop after the film: the sandbox floor, a blue grid on near-black running to the horizon. It is drawn
-// with the film's last camera (anchors.json camera_end) through the same cover crop as the film's frames, so the film's
-// last frame, which shows only this grid, fades into it without a seam. drift (metres) dollies the camera forward a
-// little as the reader goes down the page; the grid is redrawn only when the drift has moved.
+// The light floor behind the title page and every section: a blue grid running to the horizon, drawn with the camera in
+// film.json (camera_end) through the same cover crop as the film.
 //
 // The film's grid: lines every 0.1 m on the ground plane around (0.45, 0), about 3.5 mm wide, fading linearly with
 // the distance from the camera from 1 m to 14 m (scene2.py's horizon_grid); after the film's tone mapping the light

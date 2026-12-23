@@ -8,17 +8,19 @@
 // program, so the panel can be read: Plan and Reconstruct before the first program, a Rehearse pause as each program
 // begins, then Execute while its steps play, and a Sync or Verify pause at a physics refit or a Planner's review.
 
+import { initLens } from "./lens.js";
 import { initPanel } from "./panel.js";
 
 const MEDIA = "assets/media/episodes/";
 const DATA = "assets/data/episodes/";
-const AR = { RoboDojo: [4, 3], RoboLab: [864, 480], "LIBERO-10": [1, 1], RoboTwin: [4, 3] };
-const SIM_AR = { RoboDojo: [4, 3], RoboLab: [16, 9], "LIBERO-10": [1, 1], RoboTwin: [4, 3] };
+const AR = { RoboDojo: [4, 3], RoboLab: [864, 480], "LIBERO-10": [1, 1], RoboTwin: [4, 3], "Real robot": [4, 3] };
+const SIM_AR = { RoboDojo: [4, 3], RoboLab: [16, 9], "LIBERO-10": [1, 1], RoboTwin: [4, 3], "Real robot": [4, 3] };
 const CAM = {
   RoboDojo: ["the head camera", "the same head camera"],
   RoboLab: ["the benchmark's camera, facing the robot", "the left shoulder camera"],
   "LIBERO-10": ["the benchmark's front camera", "the same front camera"],
   RoboTwin: ["the head camera", "the same head camera"],
+  "Real robot": ["the camera facing the robot", "the same camera"],
 };
 const VERDICT = {
   progress: "Progress", problem: "Problem", not_real: "Not real: a sandbox change the cameras do not show", continue: "Continue",
@@ -68,6 +70,10 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
 
   // One recorded episode shows each task: its first success, or, where none succeeded, its best native score.
   const demo = (t) => t.episodes[0];
+  // The real robot's run stands on the wall among the others (the owner, 2026-12-22: "真机也是galleries里面的一部分，都是一样的").
+  // No score is on its record, only that the agents ended it with every subtask marked done.
+  const ending = (d) => (d.limit === null ? `Ended by ${esc(d.ended)}, after ${d.steps} steps`
+    : `${d.success ? "Succeeded" : `Did not finish, native score ${Math.round(d.score * 100)}: ended by ${esc(d.ended)}`}, after ${d.steps} of ${d.limit} steps`);
   // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task; thirty since 21 December): one
   // video holds every tile's loop (scripts/make_wall.py), each tile draws its cell of it, and its poster until it plays.
   // The tiles are the replay's task picker; a benchmark's name dims the others. Only a run that did not succeed says so.
@@ -93,20 +99,22 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     b.setAttribute("role", "tab");
     b.dataset.task = slug;
     b.dataset.env = t.env;
-    const end = shown.success ? "succeeded" : `did not finish, native score ${Math.round(shown.score * 100)}`;
+    const end = shown.limit === null ? "every subtask done" : shown.success ? "succeeded" : `did not finish, native score ${Math.round(shown.score * 100)}`;
     b.setAttribute("aria-label", `${t.name}, ${t.env}: ${end}`);
-    b.innerHTML = `<canvas width="${tw}" height="${th}" aria-hidden="true"></canvas><span class="tile-name">${esc(t.name)}</span>`
-      + (shown.success ? "" : `<i class="tile-end">Score ${Math.round(shown.score * 100)}</i>`);
+    b.innerHTML = `<span class="tile-pic"><canvas width="${tw}" height="${th}" aria-hidden="true"></canvas></span><span class="tile-name">${esc(t.name)}</span>`
+      + `<span class="tile-say"><b>${esc(t.name)}</b><small>${esc(t.env)}</small><q>${esc(wall.say[cells.length])}</q></span>`
+      + (t.env === "Real robot" ? `<i class="tile-end is-real">Real robot</i>` : shown.success ? "" : `<i class="tile-end">Score ${Math.round(shown.score * 100)}</i>`);
     b.addEventListener("click", () => openTile(b, { scroll: true }));
     grid.append(b);
     cells.push(b.querySelector("canvas").getContext("2d"));
   }
+  grid.insertAdjacentHTML("beforeend", `<p class="wall-end">Each tile is one whole run, in eight seconds.</p>`);   // the grid's last cell
   taskBar.append(pick, grid);
   pick.addEventListener("click", (e) => {
     const on = e.target.closest("button");
     if (!on) return;
     for (const b of pick.children) b.setAttribute("aria-pressed", String(b === on));
-    for (const b of grid.children) b.classList.toggle("is-dim", Boolean(on.dataset.env) && b.dataset.env !== on.dataset.env);
+    for (const b of tileEls()) b.classList.toggle("is-dim", Boolean(on.dataset.env) && b.dataset.env !== on.dataset.env);
   });
   const paint = (src) => cells.forEach((c, i) => c.drawImage(src, (i % wall.cols) * tw, Math.floor(i / wall.cols) * th, tw, th, 0, 0, tw, th));
   const poster = new Image();
@@ -123,6 +131,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     const box = root.querySelector(".th-screens").getBoundingClientRect();
     if (box.top > innerHeight * 0.55 || box.bottom < 80) showReplay();
   }
+  initLens(grid, { clip: (slug) => `${MEDIA}near/${slug}.mp4`, now: () => (loop.readyState >= 2 ? loop.currentTime : wall.start), still: reducedMotion });
   const showReplay = () => root.querySelector(".th-bar").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   // The wall plays only while it is in view (its video is asked for the first time it is), never under reduced motion,
   // where the tiles keep the poster.
@@ -170,7 +179,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (state.ep !== id) return;
     state.data = d;
     state.run = -2;
-    instruction.innerHTML = `${esc(d.instruction ? `“${d.instruction}”` : state.task.name)}<small>${d.env}, ${esc(state.task.robot)}. ${d.success ? "Succeeded" : `Did not finish, native score ${Math.round(d.score * 100)}: ended by ${esc(d.ended)}`}, after ${d.steps} of ${d.limit} steps.</small>`;
+    instruction.innerHTML = `${esc(d.instruction ? `“${d.instruction}”` : state.task.name)}<small>${d.env}, ${esc(state.task.robot)}. ${ending(d)}.</small>`;
     const [aw, ah] = AR[d.env], [bw, bh] = SIM_AR[d.env];
     const screens = root.querySelector(".th-screens");
     screens.style.setProperty("--ar-a", (aw / ah).toFixed(3));
@@ -581,7 +590,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (dir.on) thawHold(); else if (video.paused) startPlayback();
   }, { threshold: 0.2 }).observe(root.querySelector(".th-stage"));   // the screens and the panel: reading the panel keeps it going
 
-  const start = tasks.find((t) => t.slug === "stacking") || tasks[0];
+  const start = tasks.find((t) => t.env === "Real robot") || tasks[0];
   await selectTask(start.slug);
   return {
     select(slug) {
