@@ -39,6 +39,7 @@ const start = (sel, file, method, margin) => {
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
 start("[data-idea]", "./idea.js", "initIdea");
 start("[data-sbx]", "./sandbox.js", "initSandbox");
+start("[data-rpl]", "./replays.js", "initReplays");
 // The recorded episodes (the theatre).
 whenNear(document.querySelector("[data-theatre]"), async () => {
   const root = document.querySelector("[data-theatre]");
@@ -82,11 +83,10 @@ for (const v of document.querySelectorAll("section video[data-poster]")) whenNea
 const idea = document.querySelector("[data-idea]");
 whenNear(idea, () => idea.classList.add("is-near"));
 
-// The ManiGuard pair plays while it is in view (its files are asked for the first time it is), never under reduced
-// motion, where the clips keep their first frames.
-(function initSafetyPair() {
-  const pair = document.querySelector("[data-safety-pair]");
-  if (!pair || reducedMotion) return;
+// The ManiGuard pair and the demo's film play while they are in view (their files are asked for the first time they are), never
+// under reduced motion, where the clips keep their first frames.
+for (const pair of document.querySelectorAll("[data-safety-pair], [data-door]")) {
+  if (reducedMotion) break;
   const vids = [...pair.querySelectorAll("video")];
   new IntersectionObserver((entries) => {
     const on = entries[0].isIntersecting;
@@ -94,7 +94,10 @@ whenNear(idea, () => idea.classList.add("is-near"));
       if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
     }
   }, { threshold: 0.25 }).observe(pair);
-})();
+  // the door's three steps: the one its film is showing is lit
+  const steps = [...pair.querySelectorAll("li[data-at]")];
+  if (steps.length) vids[0].addEventListener("timeupdate", () => { const on = steps.findLast((li) => vids[0].currentTime >= +li.dataset.at); for (const li of steps) li.classList.toggle("is-on", li === on); });
+}
 
 // The citation's button copies the BibTeX entry; where the clipboard is refused it selects the entry instead.
 (function initCite() {

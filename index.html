@@ -9,12 +9,10 @@
   <link rel="icon" type="image/webp" href="assets/media/mascots/rehearsebot.webp">
   <!-- the fonts are served with the page and swap in when they arrive (a preload of the title's face competed with the
        stylesheets and put off the first paint by 0.25 s on a slow phone) -->
-  <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/site.css">
-  <link rel="stylesheet" href="assets/css/stages.css">
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three/three.min.js?v=186.3" } }
-  </script>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=3eb09899">
+  <link rel="stylesheet" href="assets/css/site.css?v=b67ef28c">
+  <link rel="stylesheet" href="assets/css/stages.css?v=714c8e48">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.min.js?v=186.3","./assets/js/demo.js":"./assets/js/demo.js?v=e3e517e5","./assets/js/episodes.js":"./assets/js/episodes.js?v=198b2c43","./assets/js/film.js":"./assets/js/film.js?v=f5b0cfc9","./assets/js/fx.js":"./assets/js/fx.js?v=9bf9af02","./assets/js/grid.js":"./assets/js/grid.js?v=6e74eb1a","./assets/js/hero.js":"./assets/js/hero.js?v=ceec3918","./assets/js/idea.js":"./assets/js/idea.js?v=53a95556","./assets/js/lens.js":"./assets/js/lens.js?v=2ed5e71c","./assets/js/loopviz.js":"./assets/js/loopviz.js?v=b3cd9b9c","./assets/js/main.js":"./assets/js/main.js?v=9bd5e258","./assets/js/mesh-file.js":"./assets/js/mesh-file.js?v=28ce4260","./assets/js/rail.js":"./assets/js/rail.js?v=e9371895","./assets/js/recon-model.js":"./assets/js/recon-model.js?v=ab9b90a3","./assets/js/recon-scores.js":"./assets/js/recon-scores.js?v=25ff0e5a","./assets/js/replays.js":"./assets/js/replays.js?v=6389d3ac","./assets/js/results.js":"./assets/js/results.js?v=3bc11a2c","./assets/js/sandbox.js":"./assets/js/sandbox.js?v=2f088053","./assets/js/try/program.js":"./assets/js/try/program.js?v=2674fb32","./assets/js/try/stage.js":"./assets/js/try/stage.js?v=dde3c982","./assets/js/try/worker.js":"./assets/js/try/worker.js?v=4ce5f735"}}</script>
   <link rel="preload" href="assets/media/hero/film/land_first.webp" as="image" fetchpriority="high" media="(min-aspect-ratio: 19/20)">
   <link rel="preload" href="assets/media/hero/film/port_first.webp" as="image" fetchpriority="high" media="not all and (min-aspect-ratio: 19/20)">
 </head>
@@ -41,8 +39,8 @@
       <a href="#sandbox">Sandbox</a>
       <a href="#results">Results</a>
     </div>
-    <div class="nav-pills" aria-label="Film, X, arXiv and code">
-      <button class="pill is-small" type="button" data-film aria-haspopup="dialog">Film</button><a class="pill is-small" href="https://x.com/jixinyan831/status/2130813900249583786" target="_blank" rel="noopener" aria-label="The launch thread on X">X</a><a class="pill is-small" href="https://arxiv.org/abs/2612.24939" target="_blank" rel="noopener" aria-label="The paper on arXiv">arXiv</a><span class="pill is-soon is-small" aria-disabled="true">Code</span>
+    <div class="nav-pills" aria-label="Demo, film, X, arXiv and code">
+      <a class="pill is-small is-try" href="demo/" target="_blank" rel="noopener">Try it</a><button class="pill is-small" type="button" data-film aria-haspopup="dialog">Film</button><a class="pill is-small" href="https://x.com/jixinyan831/status/2130813900249583786" target="_blank" rel="noopener" aria-label="The launch thread on X">X</a><a class="pill is-small" href="https://arxiv.org/abs/2612.24939" target="_blank" rel="noopener" aria-label="The paper on arXiv">arXiv</a><span class="pill is-soon is-small" aria-disabled="true">Code</span>
     </div>
   </nav>
 
@@ -244,7 +242,24 @@
     <section class="sandbox" id="sandbox" aria-labelledby="sandbox-title">
       <div class="wrap">
         <h2 class="section-title" id="sandbox-title">The physical sandbox</h2>
-        <p class="section-lead is-short">Thirty simulated scenes, each rebuilt from its photos by RehearseBot and four other methods.</p>
+      </div>
+      <!-- The door to the demo's own page (demo/index.html); its film is of the demo itself (scripts/try/film.py) -->
+      <div class="wrap door" data-door>
+        <a class="door-film" href="demo/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <video muted loop playsinline preload="none" width="1280" height="720" poster="assets/media/try/demo.webp" data-src="assets/media/try/demo.mp4"></video>
+        </a>
+        <div class="door-words">
+          <ol>
+            <li data-at="0">Set a grasp</li>
+            <li data-at="0.9">Rehearse it in the sandbox</li>
+            <li data-at="5.9" class="is-real">Release it, and compare</li>
+          </ol>
+          <a class="door-go" href="demo/" target="_blank" rel="noopener">Open the demo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6L7 17"/></svg></a>
+          <p>Live in your browser, in a new tab. LIBERO, a simulated benchmark, stands in for the real robot.</p>
+        </div>
+      </div>
+      <div class="wrap sbx-head">
+        <h3>Thirty scenes, rebuilt from photos by five methods</h3>
       </div>
       <div class="wrap sbx" data-sbx>
         <div class="sbx-stage" data-sbx-stage>
@@ -290,6 +305,19 @@
           <!-- recon30 scores end -->
         </div>
         <p class="sbx-note">In every photo, the robot is removed and the surroundings are white. Every result is shown as delivered.</p>
+      </div>
+      <div class="wrap sbx-head">
+        <h3>One recorded motion, replayed in each</h3>
+      </div>
+      <div class="wrap rpl" data-rpl>
+        <div class="rpl-grid" data-rpl-grid>
+          <div class="rpl-desk">
+            <div class="sbx-tabs" data-rpl-tabs role="group" aria-label="Benchmark"></div>
+            <p class="rpl-does" data-rpl-does aria-live="polite"></p>
+            <div class="rpl-run"><button type="button" data-rpl-play aria-label="Play"><svg class="is-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="is-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"/></svg></button><span class="rpl-bar"><i data-rpl-bar></i></span></div>
+          </div>
+        </div>
+        <p class="sbx-note" data-rpl-note></p>
       </div>
     </section>
 
@@ -455,6 +483,6 @@
     <video class="film-video" controls playsinline preload="none" data-hd="assets/media/video/rehearsebot-film-v14c-1080p.mp4" data-sd="assets/media/video/rehearsebot-film-v14c-720p.mp4" data-poster="assets/media/video/rehearsebot-film-v14-poster.webp"></video>
   </dialog>
 
-  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/main.js?v=9bd5e258"></script>
 </body>
 </html>

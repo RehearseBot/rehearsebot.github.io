@@ -1,0 +1,23 @@
+What the sandbox demo is made of
+
+LIBERO's scene "LIVING ROOM SCENE 2: put both the cream cheese box and the butter in the basket"
+  LIBERO, Copyright (c) 2023 Lifelong Robot Learning, MIT License
+  https://github.com/Lifelong-Robot-Learning/LIBERO
+  Soup, tomato sauce, butter, cream cheese, milk, orange juice, ketchup: from the HOPE dataset, Copyright (C) 2021 NVIDIA
+  Corporation, CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Simplified here, their pictures repacked;
+  the changed models (in libero.bin and libero.webp) are under the same license.
+  https://github.com/swtyree/hope-dataset
+  Basket: as LIBERO distributes it among its scanned objects. Simplified here.
+  The table is a plain drawing by its outline; LIBERO's own model of it is not included.
+
+RehearseBot's reconstruction of that scene (sandbox.bin, sandbox.webp, sandbox.xml.gz)
+  Built by RehearseBot from the scene's photos, which show the objects above; CC BY-NC-SA 4.0.
+
+Franka Panda arm and hand (panda.bin and the arm in both models)
+  robosuite 1.4.0, Copyright (c) 2022 Stanford Vision and Learning Lab and UT Robot Perception and Learning Lab, MIT License
+  https://github.com/ARISE-Initiative/robosuite
+  Its shapes come from Franka's franka_description, Apache License 2.0. Simplified here.
+
+MuJoCo 4.2.0, its official browser build
+  Google DeepMind, Apache License 2.0 (vendor/mujoco/LICENSE)
+  https://github.com/google-deepmind/mujoco

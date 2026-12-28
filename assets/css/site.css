@@ -1321,6 +1321,60 @@ a.pill:hover { border-color: var(--ink-3); }
   .idea-steps button[aria-pressed="true"] span { position: absolute; left: 0; top: 40px; }
 }
 
+/* The door to the demo: a film of it, the three steps it goes through (the one being shown is lit), and the way in. */
+.door { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 34px; align-items: center; margin-top: 28px; }
+.door-film { display: block; overflow: hidden; border-radius: 18px; border: 1px solid var(--rule); box-shadow: var(--shadow); background: #e6f0f8; transition: border-color 0.2s; }
+.door-film:hover { border-color: var(--twin); }
+.door video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.door ol { display: grid; gap: 14px; margin: 0 0 30px; padding: 0; list-style: none; counter-reset: door; font-family: var(--display); font-size: 19px; font-weight: 600; line-height: 1.3; color: var(--ink-3); }
+.door li { --tone: var(--twin); display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; counter-increment: door; transition: color 0.3s; }
+.door li.is-real { --tone: var(--act); }
+.door li::before { content: counter(door); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 15px; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.door li.is-on { color: var(--tone); } .door li.is-on::before { background: var(--tone); box-shadow: none; color: #fff; }
+.door-go { display: inline-flex; align-items: center; gap: 9px; padding: 14px 22px 14px 26px; border-radius: 999px; background: var(--twin); font-family: var(--display); font-size: 17px; font-weight: 650; line-height: 1.2; color: #fff; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
+.door-go svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.door-go:hover, .door-film:hover + .door-words .door-go { background: #155388; }
+.door-go:focus-visible { outline: 3px solid var(--twin-line); outline-offset: 3px; }
+.door p { margin: 16px 0 0; font-family: var(--display); font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+@media (max-width: 1000px) { .door { grid-template-columns: minmax(0, 1fr); gap: 20px; } .door ol { gap: 10px; margin-bottom: 20px; font-size: 17px; } }
+.nav .is-try { background: var(--twin); border-color: var(--twin); color: #fff; } .nav .is-try:hover { background: #155388; border-color: #155388; color: #fff; }
+@media (max-width: 860px) { .nav .is-try { display: none; } }
+
+/* One recorded motion, replayed in the original scene and in each reconstruction: the original and RehearseBot above, the other
+   methods below, the words and the button in the eighth place. A square scene is shown a little smaller, to stay on one screen. */
+.rpl-grid { display: grid; gap: 14px 12px; grid-template-areas: "run scene ours desk" "sam3d robosimstudio viga mvsam3d"; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rpl-grid[data-shape="square"] { max-width: 980px; }
+.rpl-cell { margin: 0; min-width: 0; }
+.rpl-cell video { display: block; width: 100%; height: auto; aspect-ratio: var(--shape); object-fit: cover; border-radius: 12px; background: #ececec; box-shadow: 0 0 0 1px var(--rule); }
+.rpl-cell.is-ours video { box-shadow: 0 0 0 2px var(--twin); }
+.rpl-cell figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin-top: 7px; font-family: var(--display); font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.rpl-cell b { font-weight: 600; color: var(--ink); }
+.rpl-cell.is-ours b { color: var(--twin); }
+.rpl-cell span { flex: none; font-weight: 600; opacity: 0; transition: opacity 0.35s; }
+.is-ended .rpl-cell span { opacity: 1; }
+.rpl-cell .is-done { color: var(--holds); }
+.rpl-cell .is-not { color: var(--breaks); }
+.rpl .sbx-note { margin-top: 14px; }
+.rpl-desk { grid-area: desk; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 4px 0 30px 12px; }
+.rpl-desk .sbx-tabs { gap: 18px; }
+.rpl-does { margin: 0; font-family: var(--display); font-size: clamp(16px, 1.5vw, 19px); font-weight: 550; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.rpl-run { display: flex; align-items: center; gap: 12px; }
+.rpl-run button { all: unset; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--twin); color: #fff; cursor: pointer; }
+.rpl-run button:hover { background: #155388; }
+.rpl-run button:focus-visible { outline: 3px solid var(--twin); outline-offset: 2px; }
+.rpl-run svg { width: 22px; height: 22px; fill: currentColor; }
+.rpl-run [data-on="true"] .is-play, .rpl-run button:not([data-on="true"]) .is-pause { display: none; }
+.rpl-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.rpl-bar i { display: block; height: 100%; background: var(--twin); transform-origin: left; scale: 0 1; }
+@media (max-width: 860px) {
+  .rpl-grid, .rpl-grid[data-shape="square"] { max-width: none; gap: 14px 10px; grid-template-areas: "desk desk" "run scene" "ours sam3d" "robosimstudio viga" "mvsam3d ."; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rpl-desk { padding: 0 0 4px; }
+  .rpl-cell figcaption { flex-direction: column; font-size: 13px; }
+}
+
+.sbx-head { margin-top: 72px; }
+.sbx-head h3 { margin: 0 0 20px; font-family: var(--title); font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
+
 /* The sandbox: a photo and one method's reconstruction under a seam, or that reconstruction turned, with the methods' scores
    beside it; under them the methods, then the scenes. Picture and scores are one board: choosing a method changes both. */
 .sandbox { margin-top: var(--gap); }

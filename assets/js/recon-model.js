@@ -2,25 +2,10 @@
 // middle of the photo looks at. Its light is already in its surface (scripts/recon30/light.py), so nothing is lit here.
 // Drawn only when something changed.
 import * as THREE from "three";
+import { readMesh } from "./mesh-file.js";
 
 const KEPT = 6;                 // models held on the graphics card
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-const STEP = 5e-5;              // metres: a position's unit (scripts/recon30/pack.py)
-
-// The k-th of n whole numbers whose four bytes lie in four planes.
-const whole = (bytes, at, n, k) => (bytes[at + k] | (bytes[at + k + n] << 8) | (bytes[at + k + 2 * n] << 16) | (bytes[at + k + 3 * n] << 24)) >>> 0;
-
-// Columns of steps, each from the number before it, back to numbers.
-function sums(bytes, at, columns, rows, put) {
-  for (let c = 0; c < columns; c++) {
-    for (let r = 0, v = 0; r < rows; r++) {
-      const u = whole(bytes, at, columns * rows, c * rows + r);
-      v += u & 1 ? -((u + 1) / 2) : u / 2;
-      put(r * columns + c, v, c);
-    }
-  }
-}
 
 // A plain picture on the surface. Patches of the unfolded surface lie close together in it, so a pixel is taken inside its
 // triangle (centroid) and never from a smaller copy than half size: else a patch's neighbor shows along its edge.
@@ -46,19 +31,7 @@ export function createViewer(canvas, { reducedMotion = false, onHome } = {}) {
 
   async function read(scene, method) {
     const base = `assets/data/recon30/${scene.id}/${method}`, meta = scene.built[method];
-    const [bytes, map] = await Promise.all([
-      fetch(`${base}.bin`).then((r) => { if (!r.ok) throw new Error(`${base}.bin: ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }),
-      loader.loadAsync(`${base}.webp`),
-    ]);
-    const raw = new Uint8Array(bytes), n = meta.corners;
-    const position = new Float32Array(3 * n), uv = new Float32Array(2 * n), index = new Uint32Array(3 * meta.triangles);
-    sums(raw, 0, 3, n, (i, v, c) => { position[i] = meta.low[c] + v * STEP; });
-    sums(raw, 12 * n, 2, n, (i, v) => { uv[i] = v / 16384; });
-    for (let i = 0, next = 0; i < index.length; i++) {      // how far behind the next unused corner
-      const back = whole(raw, 20 * n, index.length, i);
-      index[i] = next - back;
-      if (!back) next++;
-    }
+    const [{ position, uv, index }, map] = await Promise.all([readMesh(`${base}.bin`, meta), loader.loadAsync(`${base}.webp`)]);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(position, 3));
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));

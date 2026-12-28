@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RehearseBot demo: rehearse a grasp, then release it</title>
+  <meta name="description" content="Set a robot's grasp, rehearse it in RehearseBot's sandbox and release it, live in your browser.">
+  <meta name="theme-color" content="#f5f9fb">
+  <link rel="icon" href="../assets/media/mascots/rehearsebot.webp">
+  <link rel="stylesheet" href="../assets/css/fonts.css?v=3eb09899">
+  <link rel="stylesheet" href="../assets/css/demo.css?v=9621c888">
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.min.js?v=186.3","../assets/js/demo.js":"../assets/js/demo.js?v=e3e517e5","../assets/js/episodes.js":"../assets/js/episodes.js?v=198b2c43","../assets/js/film.js":"../assets/js/film.js?v=f5b0cfc9","../assets/js/fx.js":"../assets/js/fx.js?v=9bf9af02","../assets/js/grid.js":"../assets/js/grid.js?v=6e74eb1a","../assets/js/hero.js":"../assets/js/hero.js?v=ceec3918","../assets/js/idea.js":"../assets/js/idea.js?v=53a95556","../assets/js/lens.js":"../assets/js/lens.js?v=2ed5e71c","../assets/js/loopviz.js":"../assets/js/loopviz.js?v=b3cd9b9c","../assets/js/main.js":"../assets/js/main.js?v=9bd5e258","../assets/js/mesh-file.js":"../assets/js/mesh-file.js?v=28ce4260","../assets/js/rail.js":"../assets/js/rail.js?v=e9371895","../assets/js/recon-model.js":"../assets/js/recon-model.js?v=ab9b90a3","../assets/js/recon-scores.js":"../assets/js/recon-scores.js?v=25ff0e5a","../assets/js/replays.js":"../assets/js/replays.js?v=6389d3ac","../assets/js/results.js":"../assets/js/results.js?v=3bc11a2c","../assets/js/sandbox.js":"../assets/js/sandbox.js?v=2f088053","../assets/js/try/program.js":"../assets/js/try/program.js?v=2674fb32","../assets/js/try/stage.js":"../assets/js/try/stage.js?v=dde3c982","../assets/js/try/worker.js":"../assets/js/try/worker.js?v=4ce5f735"}}</script>
+</head>
+<body>
+  <main class="d" data-demo data-phase="loading">
+    <h1 class="hidden">Rehearse a grasp in the sandbox, then release it</h1>
+    <canvas class="d-stage" data-d-stage tabindex="0" aria-label="The scene in 3D. Drag or use the arrow keys to turn it; the settings below move the hand."></canvas>
+
+    <div class="d-world is-sandbox" data-d-world="sandbox">
+      <h2>Sandbox</h2><p>Rebuilt from photos<span> by RehearseBot</span></p>
+      <ul><li data-check="grasped">Grasped</li><li data-check="inside">In the basket</li><li data-check="others">Nothing else moved</li></ul>
+    </div>
+    <div class="d-world is-real" data-d-world="libero" aria-hidden="true">
+      <h2>Real side</h2><p>LIBERO, a simulated benchmark</p>
+      <ul><li data-check="grasped">Grasped</li><li data-check="inside">In the basket</li><li data-check="others">Nothing else moved</li></ul>
+    </div>
+    <button type="button" class="d-seam" data-d-seam aria-label="Move the line between the sandbox and the real side with the arrow keys"></button>
+
+    <ol class="d-tries" data-d-tries aria-label="Rehearsals so far"></ol>
+
+    <div class="d-corner">
+      <a class="d-home" href="../index.html#sandbox"><img src="../assets/media/mascots/rehearsebot.webp" alt="" width="26" height="26">RehearseBot</a>
+      <button type="button" class="d-round" data-d-about aria-expanded="false" aria-controls="about" aria-label="About this demo">?</button>
+    </div>
+    <div class="d-about" id="about" data-d-about-text hidden>
+      <p>Both sides are simulated live in your browser and played at twice the speed. LIBERO, a simulated benchmark, stands in for the real robot.</p>
+      <p>“Find a grasp” tries small changes one after another. In RehearseBot, an agent writes and revises the program.</p>
+      <p><a href="../assets/data/try/CREDITS.txt">Models and licences</a></p>
+    </div>
+
+    <section class="d-code" aria-label="The robot's program"><h2>Program</h2><pre data-d-code></pre></section>
+
+    <div class="d-foot" data-d-foot>
+      <p class="d-line" data-d-line aria-hidden="true"></p>
+      <div class="d-say"><p data-d-say role="status"></p><button type="button" data-d-find>Find a grasp</button></div>
+      <div class="d-bar" data-d-bar>
+        <label class="d-thing"><span class="hidden">Pick up</span><select data-d-thing></select></label>
+        <button type="button" class="d-more" data-d-more aria-expanded="false" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+        <div class="d-sets">
+          <label><span>Height</span><input type="range" data-set="height"><output></output></label>
+          <label><span>Sideways</span><input type="range" data-set="side"><output></output></label>
+          <label><span>Turn</span><input type="range" data-set="turn"><output></output></label>
+        </div>
+        <button type="button" class="d-go is-rehearse" data-d-rehearse>Rehearse</button>
+        <button type="button" class="d-go is-release" data-d-release>Release</button>
+      </div>
+    </div>
+    <p class="d-name" data-d-name aria-hidden="true"></p>
+
+    <div class="d-load" data-d-load><img src="../assets/media/mascots/rehearsebot.webp" alt="" width="76" height="76"><p data-d-load-say>Setting up the sandbox</p><i></i><button type="button" data-d-again hidden>Try again</button></div>
+    <noscript><p class="d-none">This demo runs in your browser and needs JavaScript. <a href="../index.html">Back to RehearseBot</a></p></noscript>
+  </main>
+  <script type="module" src="../assets/js/demo.js?v=e3e517e5"></script>
+</body>
+</html>
