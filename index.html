@@ -189,48 +189,54 @@
     </section>
 
     <!-- How it works, on the recorded runs of RehearseBot's row (the owner, 2026-12-10, after AMP's page: a wall of live
-         tiles, and the loop's diagram as the replay's side panel; the standalone architecture figure is gone). The lead
-         names the agents in the panel's colours. The nav's Demos lands on the wall. -->
+         tiles). The player since 2026-12-27: the loop as one line of steps, then the sandbox and the robot side by side in
+         the order they work, then one timeline with a chapter per subtask; the code and the records are behind a fold.
+         The nav's Demos lands on the wall. -->
     <section class="theatre" id="method" aria-labelledby="method-title" data-theatre>
       <div class="theatre-inner">
         <header class="theatre-head">
           <h2 class="section-title" id="method-title">Every task, replayed</h2>
-          <p class="section-lead is-short">Three agents share one task specification and one physical sandbox. The <b class="k-ink">Planner</b> writes the task in BDDL, the <b class="k-sim">Reconstructor</b> builds the sandbox from the cameras, the <b class="k-pass">Rehearser</b> rehearses each program in forks of it, and the <b class="k-real">robot</b> runs only what it releases. Pick a task to replay its run, program by program.</p>
+          <p class="section-lead is-short">Every program is rehearsed in the sandbox before the robot runs it. Pick a task to watch its run.</p>
         </header>
         <div class="th-wall" id="episodes" data-th-tasks></div>
-        <div class="th-bar">
-          <p class="th-instruction" data-th-instruction></p>
-        </div>
-        <div class="th-stage">
-        <div class="th-screens">
-          <figure class="th-screen is-real">
-            <div class="th-frame"><video muted playsinline preload="metadata" data-th-video aria-label="The episode's recording"></video></div>
-            <figcaption><b>Real</b> <span data-th-real-cam>the benchmark's camera</span></figcaption>
-          </figure>
-          <figure class="th-screen is-sim">
-            <div class="th-frame"><img alt="" data-th-sim><span class="th-verdict" data-th-verdict></span></div>
-            <figcaption><b>Sandbox</b> <span data-th-sim-cam>its rehearsal of the program now running</span></figcaption>
-          </figure>
-        </div>
-          <!-- the loop's diagram beside the replay, lit by what the replay shows (the owner, 2026-12-10: "架构图做回放的侧栏") -->
-          <aside class="th-panel" data-th-panel aria-label="What the system is doing now"></aside>
-        </div>
-        <div class="th-controls">
-          <button type="button" class="th-play" data-th-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span class="visually-hidden">Play</span></button>
-          <div class="seg th-speed" role="group" aria-label="Playback speed" data-th-speed>
-            <button type="button" data-rate="2" aria-pressed="false">2×</button><button type="button" data-rate="4" aria-pressed="true">4×</button><button type="button" data-rate="10" aria-pressed="false">10×</button>
+        <div class="th-player" data-th-player>
+          <div class="th-bar">
+            <p class="th-instruction" data-th-instruction></p>
           </div>
-          <p class="th-clock" data-th-clock aria-live="off"></p>
-          <div class="th-step-nav">
-            <button type="button" data-th-prev>Previous program</button><button type="button" data-th-next>Next program</button>
+          <ol class="th-rail" data-th-rail aria-label="The steps of the loop"></ol>
+          <div class="th-screens">
+            <figure class="th-screen is-sim">
+              <div class="th-frame"><img alt="" data-th-sim><div class="th-card" data-th-card hidden></div></div>
+              <figcaption><b>Sandbox</b> <span data-th-sim-say></span></figcaption>
+            </figure>
+            <span class="th-then" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span>
+            <figure class="th-screen is-real">
+              <div class="th-frame"><video muted playsinline preload="metadata" data-th-video aria-label="The recording of the run"></video></div>
+              <figcaption><b data-th-real-name>Robot</b> <span data-th-real-say></span></figcaption>
+            </figure>
+          </div>
+          <div class="th-now">
+            <p data-th-now></p>
+            <p class="th-clock" data-th-clock aria-live="off"></p>
+          </div>
+          <div class="th-controls">
+            <div class="th-buttons">
+              <button type="button" class="th-skip" data-th-prev aria-label="Previous program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h2.4v14H7zM19 5v14L10.4 12z"/></svg></button>
+              <button type="button" class="th-play" data-th-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span class="visually-hidden">Play</span></button>
+              <button type="button" class="th-skip" data-th-next aria-label="Next program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5H17v14h-2.4zM5 5l8.6 7L5 19z"/></svg></button>
+            </div>
+            <div class="th-timeline" data-th-timeline></div>
+            <div class="seg th-speed" role="group" aria-label="Playback speed" data-th-speed>
+              <button type="button" data-rate="2" aria-pressed="false">2×</button><button type="button" data-rate="4" aria-pressed="true">4×</button><button type="button" data-rate="10" aria-pressed="false">10×</button>
+            </div>
+            <p class="th-legend" data-th-legend aria-hidden="true"></p>
           </div>
         </div>
-        <div class="th-timeline" data-th-timeline></div>
-        <div class="th-legend" aria-hidden="true">
-          <span><i class="lg-pass"></i>rehearsal passed</span><span><i class="lg-fail"></i>released after a failed rehearsal</span><span><i class="lg-ok"></i>ran to the end</span><span><i class="lg-stop"></i>stopped or raised on the robot</span><span><i class="lg-review"></i>Planner's review</span><span><i class="lg-refit"></i>physics refit</span>
-        </div>
-        <div class="th-inspector" data-th-inspector aria-live="polite"></div>
-        <p class="th-note">The real robot’s tile is one recorded run on a Franka arm, apart from the results below. Every other tile is one counted run per task from them: its first success or, for the two tasks without one, its best score; on ManiGuard, its first safe success with the whole instruction carried out, the green sphere being the goal region. Sandbox pictures are the last frame each rehearsal rendered; the agents’ texts are shortened.</p>
+        <details class="th-more">
+          <summary>The program’s code and records</summary>
+          <div class="th-inspector" data-th-inspector></div>
+        </details>
+        <p class="th-note">One recorded run per task: its first success or, for the two tasks without one, its best score. The sandbox shows the last frame of each rehearsal.</p>
       </div>
     </section>
 
@@ -238,56 +244,52 @@
     <section class="sandbox" id="sandbox" aria-labelledby="sandbox-title">
       <div class="wrap">
         <h2 class="section-title" id="sandbox-title">The physical sandbox</h2>
-        <p class="section-lead is-short">Twenty scenes, each rebuilt from the robot's cameras. Pick one.</p>
+        <p class="section-lead is-short">Thirty simulated scenes, each rebuilt from its photos by RehearseBot and four other methods.</p>
       </div>
       <div class="wrap sbx" data-sbx>
-        <div class="sbx-main">
-          <div class="sbx-bar">
-            <div class="seg" role="group" aria-label="View" data-sbx-mode><button type="button" data-mode="seam" aria-pressed="true">Camera vs sandbox</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div>
-            <div class="seg" role="group" aria-label="Built by" data-sbx-builder><button type="button" data-builder="ours" aria-pressed="true">RehearseBot</button><button type="button" data-builder="sam3d" aria-pressed="false">SAM 3D alone</button></div>
-            <div class="seg" role="group" aria-label="Cameras" data-sbx-cams><button type="button" data-cams="3" aria-pressed="true">3 cameras</button><button type="button" data-cams="1" aria-pressed="false">1 camera</button></div>
-          </div>
-          <div class="sbx-view">
-            <div class="pair" style="--seam: 50%" data-sbx-pair>
-              <img class="pair-real" alt="The simulator's camera frame of the selected scene." width="960" height="540">
-              <img class="pair-sim" alt="The sandbox rendered from the same camera." width="960" height="540">
-              <span class="pair-seam" aria-hidden="true"></span>
-              <span class="pair-tag is-real" aria-hidden="true">Camera</span>
-              <span class="pair-tag is-sim" aria-hidden="true">Sandbox</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Move the seam between the camera and the sandbox">
-            </div>
-            <div class="sbx-3d" data-sbx-3d hidden>
-              <canvas tabindex="0" aria-label="The sandbox in 3D. Drag or use the arrow keys to turn it."></canvas>
-              <p class="sbx-3d-note">Drag to turn. Meshes and poses as the Reconstructor wrote them.</p>
-            </div>
-          </div>
-          <div class="sbx-scores" data-sbx-scores aria-live="polite"></div>
+        <div class="sbx-stage" data-sbx-stage>
+          <div class="sbx-half is-photo"><img data-sbx-photo alt="The photo of the scene." width="640" height="480"></div>
+          <div class="sbx-half is-picture"><img data-sbx-picture alt="The reconstruction, through the photo's camera." width="1280" height="960"></div>
+          <canvas data-sbx-canvas tabindex="0" aria-label="The reconstruction in 3D. Drag or use the arrow keys to turn it."></canvas>
+          <span class="sbx-seam" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" data-sbx-seam aria-label="Move the seam between the photo and the reconstruction">
+          <span class="sbx-tag is-photo" data-sbx-photo-tag>Photo</span>
+          <span class="sbx-tag is-method" data-sbx-method-tag aria-live="polite"></span>
+          <p class="sbx-hint" data-sbx-hint hidden></p>
+          <button type="button" class="sbx-turn" data-sbx-turn><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-sbx-turn-label>View in 3D</span></button>
         </div>
-        <div class="sbx-list" data-sbx-list></div>
-      </div>
-      <div class="wrap">
-        <figure class="recon-results" aria-labelledby="recon-title">
-          <h3 class="chart-title" id="recon-title">Reconstruction quality, 20 scenes</h3>
-          <div class="table-scroll">
-            <table class="main-table recon-table">
-              <caption class="visually-hidden">Reconstruction quality on 20 RoboDojo and RoboLab scenes.</caption>
+        <div class="sbx-strip" data-sbx-strip role="group" aria-label="Method"></div>
+        <div class="sbx-scenes">
+          <div class="sbx-bar">
+            <div class="sbx-tabs" data-sbx-tabs role="group" aria-label="Benchmark"></div>
+            <div class="sbx-step"><button type="button" data-sbx-prev aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-sbx-next aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+          </div>
+          <div class="sbx-film" data-sbx-film role="radiogroup" aria-label="Scene"></div>
+        </div>
+        <div class="sbx-score">
+          <!-- recon30 scores: written by scripts/recon30/scores.py -->
+          <figure class="rd" aria-labelledby="recon-title" data-sbx-scores>
+            <h3 id="recon-title">Reconstruction scores</h3>
+            <div class="rd-chart" data-rd-chart></div>
+            <div class="rd-key" data-rd-key></div>
+            <figcaption>Each measure over the scenes it applies to. Farther out is better.</figcaption>
+            <div class="visually-hidden"><table>
+              <caption>Reconstruction scores of each method.</caption>
               <thead>
-                <tr><th scope="col" rowspan="2">Method</th><th scope="col" rowspan="2">ARI<small>↑</small></th><th scope="col" rowspan="2">Placement<small>cm ↓</small></th><th scope="col" rowspan="2">Stable<small>% ↑</small></th><th scope="col" rowspan="2">In container<small>% ↑</small></th><th scope="colgroup" colspan="2">Initial conditions<small>% ↑</small></th></tr>
-                <tr><th scope="col">RoboDojo</th><th scope="col">RoboLab</th></tr>
+                <tr><th scope="col">Method</th><th scope="col" data-group="Visual" data-from="0" data-to="30" data-says="Match with the photo, in dB. The rim is 30.">PSNR</th><th scope="col" data-group="Visual" data-from="0" data-to="1" data-says="Match of structure with the photo.">SSIM</th><th scope="col" data-group="Visual" data-from="1" data-to="0" data-says="Visible difference from the photo. Lower is better, so the rim is 0.">LPIPS</th><th scope="col" data-group="Geometric" data-from="0" data-to="1" data-says="Objects found within 10 cm of their true place, against those missed and those too many.">Object F1</th><th scope="col" data-group="Geometric" data-from="0" data-to="1" data-says="1 at the true place, 0 from 10 cm off. Mean over the objects found.">Placement</th><th scope="col" data-group="Geometric" data-from="0" data-to="1" data-says="F-score at 5 mm between the two surfaces. Mean over the objects found.">Shape</th><th scope="col" data-group="Physical" data-from="0" data-to="1" data-says="Share of the objects that stay within 1 cm and 5° for 2 s under gravity. An object that was not rebuilt counts as moved.">Stability</th><th scope="col" data-group="Physical" data-from="0" data-to="1" data-says="1 when an object overlaps nothing more than it truly does. Mean over the objects found.">No penetration</th><th scope="col" data-group="Physical" data-from="0" data-to="1" data-says="Share of the task’s goal conditions that the robot can bring about in the rebuilt scene, each tried from the start with five random seeds. Only conditions it can always bring about in the true scene count.">Reachability</th><th scope="col" data-group="Rehearsal" data-from="0" data-to="1" data-says="The robot’s recorded motion, replayed in the rebuilt scene in segments. Score: the share of segments whose end error is within a limit, averaged over limits from 0 to 10 cm. Errors are capped at 50 cm; an object that was not rebuilt counts as 50 cm.">Replay position</th><th scope="col" data-of="Replay position" data-better="lower">End error (median), cm</th><th scope="col" data-of="Replay position" data-better="lower">Mean error (median), cm</th><th scope="col" data-of="Replay position" data-better="higher" data-says="the same object carried into or onto the same thing, or again nothing picked up. The two kinds count half each.">Same outcome</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">SAM 3D alone</th><td>41.5</td><td>4.8</td><td>10.0</td><td>28.6</td><td>25.2</td><td>9.7</td></tr>
-                <tr><th scope="row">SceneRig</th><td>85.9</td><td>1.9</td><td>60.0</td><td>46.4</td><td>8.0</td><td>13.9</td></tr>
-                <tr><th scope="row">SimFoundry</th><td>68.7</td><td>2.5</td><td>75.0</td><td>60.7</td><td>32.9</td><td>28.3</td></tr>
-                <tr class="is-ours-row ours-first"><th scope="row">RehearseBot, 1 camera</th><td>93.8</td><td>0.7</td><td>90.0</td><td>67.9</td><td>80.1</td><td>92.4</td></tr>
-                <tr class="is-ablation"><th scope="row">&nbsp;&nbsp;without task spec.</th><td>94.3</td><td>0.9</td><td><b>100.0</b></td><td>82.1</td><td>76.2</td><td><b>92.8</b></td></tr>
-                <tr class="is-ours-row"><th scope="row">RehearseBot, 3 cameras</th><td><b>95.2</b></td><td><b>0.5</b></td><td><b>100.0</b></td><td><b>85.7</b></td><td><b>81.8</b></td><td>90.3</td></tr>
-                <tr class="is-ablation"><th scope="row">&nbsp;&nbsp;without task spec.</th><td>94.5</td><td>0.6</td><td><b>100.0</b></td><td><b>85.7</b></td><td>79.4</td><td>87.8</td></tr>
+                <tr data-method="ours" data-given="All cameras, depth, calibration"><th scope="row">RehearseBot</th><td>23.7</td><td>0.861</td><td>0.141</td><td>0.999</td><td>0.977</td><td>0.917</td><td>0.986</td><td>0.979</td><td>0.969</td><td>0.774</td><td>1.5</td><td>0.5</td><td>0.969</td></tr>
+                <tr data-method="sam3d" data-given="One camera, object masks"><th scope="row">SAM 3D</th><td>11.1</td><td>0.490</td><td>0.541</td><td>0.835</td><td>0.679</td><td>0.580</td><td>0.605</td><td>0.167</td><td>0.122</td><td>0.088</td><td>24.8</td><td>10.6</td><td>0.469</td></tr>
+                <tr data-method="robosimstudio" data-given="One camera"><th scope="row">RoboSimStudio’s own flow</th><td>13.9</td><td>0.602</td><td>0.436</td><td>0.837</td><td>0.666</td><td>0.527</td><td>0.945</td><td>0.983</td><td>0.602</td><td>0.239</td><td>19.1</td><td>7.0</td><td>0.633</td></tr>
+                <tr data-method="viga" data-given="One camera"><th scope="row">VIGA</th><td>12.6</td><td>0.615</td><td>0.477</td><td>0.794</td><td>0.653</td><td>0.514</td><td>0.333</td><td>0.906</td><td>0.486</td><td>0.121</td><td>26.3</td><td>12.3</td><td>0.465</td></tr>
+                <tr data-method="mvsam3d" data-given="All cameras, object masks"><th scope="row">MV-SAM3D</th><td>9.7</td><td>0.357</td><td>0.613</td><td>0.657</td><td>0.481</td><td>0.423</td><td>0.333</td><td>0.317</td><td>0.152</td><td>0.063</td><td>28.3</td><td>12.3</td><td>0.348</td></tr>
               </tbody>
-            </table>
-          </div>
-          <figcaption class="chart-note">Baselines build each scene from one camera image. Placement: OSPA at 5 cm. Initial conditions: true atoms of the task's <code>:init</code> that also hold in the sandbox.</figcaption>
-        </figure>
+            </table></div>
+          </figure>
+          <!-- recon30 scores end -->
+        </div>
+        <p class="sbx-note">In every photo, the robot is removed and the surroundings are white. Every result is shown as delivered.</p>
       </div>
     </section>
 
