@@ -24,6 +24,15 @@ export async function unpacked(url) {
   return new Response(r.body.pipeThrough(new DecompressionStream("gzip")));
 }
 
+// Loose grains: where each lies, and its colour in its light.
+export async function readGrains(url, meta) {
+  const raw = new Uint8Array(await (await unpacked(url)).arrayBuffer()), n = meta.count;
+  const position = new Float32Array(3 * n), colour = new Uint8Array(3 * n);
+  sums(raw, 0, 3, n, (i, v, c) => { position[i] = meta.low[c] + v * STEP; });
+  for (let c = 0; c < 3; c++) for (let r = 0; r < n; r++) colour[3 * r + c] = raw[12 * n + c * n + r];
+  return { position, colour };
+}
+
 export async function readMesh(url, meta) {
   const raw = new Uint8Array(await (await unpacked(url)).arrayBuffer()), n = meta.corners;
   const position = new Float32Array(3 * n), uv = new Float32Array(2 * n), index = new Uint32Array(3 * meta.triangles);

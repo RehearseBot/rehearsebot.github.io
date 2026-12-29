@@ -2,6 +2,7 @@
 // the keyboard is on, grows where it lies to three columns' width over its neighbours, which keep their places, and says
 // its task's instruction. It never leaves the wall, nor the screen where there is room. Moving on, the next tile grows as
 // this one goes back. A tile that is looked at for a moment gets a sharp clip of its own, from the same moment of the loop.
+// The real robot's tiles, three columns wide already, grow by one and have their clip.
 // The look is .is-near in site.css; the picture lets the pointer through, so what is clicked is always the tile under it.
 
 const GROW = 450;       // ms a tile takes to grow or go back (.tile-pic in site.css)
@@ -15,7 +16,8 @@ export function initLens(grid, { clip, now, still }) {
   // Where the grown tile lies: centred on its own place, then moved inside the wall and, where there is room, the screen.
   function place(b) {
     const cs = getComputedStyle(grid), cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
-    const w = b.offsetWidth, h = b.offsetHeight, span = cols >= 8 ? 3 : 2, zoom = span + (span - 1) * gap / h;     // covers its rows and the gaps between them
+    const w = b.offsetWidth, h = b.offsetHeight, own = Math.round((w + gap) / (parseFloat(cs.gridTemplateColumns) + gap));      // the columns it has, as many as its rows
+    const span = Math.min(own > 1 ? own + 1 : cols >= 8 ? 3 : 2, cols), row = (h - (own - 1) * gap) / own, zoom = span > own ? (span * row + (span - 1) * gap) / h : 1;     // covers its rows and the gaps between them
     const W = w * zoom, H = h * zoom, up = grid.getBoundingClientRect().top, bar = document.querySelector(".nav")?.getBoundingClientRect().bottom || 0;
     let lo = Math.max(0, bar + 10 - up), hi = Math.min(grid.clientHeight, innerHeight - 10 - up);
     if (hi - lo < H) { lo = 0; hi = grid.clientHeight; }
@@ -27,7 +29,7 @@ export function initLens(grid, { clip, now, still }) {
 
   function sharpen(b) {
     if (frugal || b.querySelector("video")) return;
-    const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto", src: clip(b.dataset.task) });
+    const v = Object.assign(document.createElement("video"), { className: "is-clip", muted: true, loop: true, playsInline: true, preload: "auto", src: clip(b.dataset.task) });
     v.addEventListener("loadeddata", () => {
       v.currentTime = now();
       v.play().catch(() => {});
@@ -43,7 +45,7 @@ export function initLens(grid, { clip, now, still }) {
     near = b;
     if (was) {
       was.classList.remove("is-near");
-      setTimeout(() => { if (was !== near) was.querySelector("video")?.remove(); }, still ? 0 : GROW);
+      setTimeout(() => { if (was !== near) was.querySelector("video.is-clip")?.remove(); }, still ? 0 : GROW);
     }
     if (!b) return;
     place(b);

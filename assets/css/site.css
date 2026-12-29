@@ -696,14 +696,14 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .theatre-head b { font-weight: 600; }
 .theatre-head .k-ink { color: var(--th-ink); } .theatre-head .k-sim { color: var(--th-sim); } .theatre-head .k-pass { color: var(--th-ok); } .theatre-head .k-real { color: var(--th-real); }
 .th-wall { scroll-margin-top: calc(var(--nav-h) + 24px); }
-/* The wall: forty-three live tiles, one per task (the owner, 2026-12-10, after AMP's galleries), the real robot's among
-   them; nine to a row, so that with the line in the last two cells they fill five rows (four or three to a row fill up too); the task's name over its picture's
-   foot, a score only where the run failed. */
+/* The wall: a live tile per task (the owner, 2026-12-10, after AMP's galleries), nine to a row; the task's name over its
+   picture's foot, a score only where the run failed. The real robot's lead it, each three columns wide and high (2026-12-29:
+   "我想让真机更突出一点"). However many they are, the 42 others and the line in the last three cells fill the rows up. */
 .th-wall { display: grid; gap: 14px; margin-top: 8px; }
 .wall-pick { justify-self: start; }
 .wall-pick small { margin-left: 3px; font-size: 12px; font-weight: 500; opacity: 0.86; }
 .wall-tiles { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
-.wall-end { grid-column: span 2; align-self: end; margin: 0; padding: 0 4px 4px 8px; font-family: var(--display); font-size: 13px; line-height: 1.4; color: var(--ink-3); text-wrap: balance; }
+.wall-end { grid-column: span 3; align-self: end; margin: 0; padding: 0 4px 4px 8px; font-family: var(--display); font-size: 13px; line-height: 1.4; color: var(--ink-3); text-wrap: balance; }
 .th-task { all: unset; box-sizing: border-box; cursor: pointer; position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 3; border-radius: 10px; transition: opacity 0.25s, box-shadow 0.15s; }
 .tile-pic { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #02070e; pointer-events: none; }
 .tile-pic :is(canvas, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -713,6 +713,16 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .tile-name { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 8px; font-family: var(--display); font-size: 13.5px; font-weight: 600; line-height: 1.2; color: #fff; text-wrap: balance; }
 .tile-end { position: absolute; z-index: 1; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; font: 600 11.5px/1.2 var(--display); color: var(--th-warn); background: rgba(2, 7, 14, 0.76); }
 .tile-end.is-real { color: #fff; background: #c4640f; }
+.th-task.is-large { grid-area: span 3 / span 3; aspect-ratio: auto; border-radius: 14px; }
+.is-large .tile-pic { border-radius: 14px; }
+.is-large .tile-pic video { opacity: 1; }
+.is-large .tile-pic::after { inset: 62% 0 0; }
+.is-large .tile-name { left: 18px; right: 18px; bottom: 27px; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; }
+.is-large .tile-end { left: 14px; right: auto; top: 14px; padding: 5px 12px; font-size: 13.5px; }
+.tile-run { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 15px; height: 3px; pointer-events: none; transition: opacity 0.2s 0.2s; }      /* a part per subtask, filled as the run plays */
+.tile-run i { position: absolute; top: 0; bottom: 0; left: calc(var(--a) * 100%); width: calc((var(--z) - var(--a)) * 100% - 3px); border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.34); }
+.tile-run i:last-child { width: calc((var(--z) - var(--a)) * 100%); }
+.tile-run i::after { content: ""; position: absolute; inset: 0; background: #f0954a; transform-origin: 0 0; transform: scaleX(clamp(0, (var(--t) - var(--a)) / (var(--z) - var(--a)), 1)); }
 /* The lens (lens.js): the tile being looked at, grown over its neighbours; --lx, --ly, --lw, --lh are where it lies from its
    own corner, --lz how much it grows. Only the picture is scaled; the words come in at their own size. */
 .tile-pic { transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -723,11 +733,12 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .tile-say small { font: 500 13px/1.3 var(--display); color: #b9c8d6; }
 .tile-say q { flex: 1 0 100%; font: 400 14.5px/1.4 var(--display); color: #dde6ee; text-wrap: pretty; }
 .is-near .tile-pic { transform: translate(var(--lx), var(--ly)) scale(var(--lz)); border-radius: calc(12px / var(--lz)); box-shadow: 0 calc(22px / var(--lz)) calc(56px / var(--lz)) rgba(12, 32, 52, 0.42); }
-.is-near .tile-name { opacity: 0; transition: opacity 0.1s; }
+.is-near :is(.tile-name, .tile-run) { opacity: 0; transition: opacity 0.1s; }
 .is-near .tile-say { opacity: 1; visibility: visible; transition: opacity 0.25s 0.16s, visibility 0s 0.16s; }
 .is-near .tile-end { right: calc(100% - var(--lx) - var(--lw) + 14px); top: calc(var(--ly) + 14px); padding: 4px 11px; font-size: 13.5px; animation: tile-end 0.41s; transition: none; }
+.is-large.is-near .tile-end { left: calc(var(--lx) + 14px); right: auto; animation: none; transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1), top 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes tile-end { 0%, 40% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .tile-pic, .tile-say, .tile-name, .tile-end { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tile-pic, .tile-say, .tile-name, .tile-end, .tile-run { transition: none !important; animation: none !important; } }
 .th-task.is-dim { opacity: 0.16; }
 .th-task.is-dim:is(.is-near, :focus-visible) { opacity: 1; }
 .th-task:hover { box-shadow: 0 0 0 2px rgba(28, 102, 168, 0.5); }
@@ -738,11 +749,12 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 /* The player (the owner, 2026-12-27): instruction, the loop's steps, the sandbox then the robot, the subtask now, one
    timeline. Everything is as wide as the two pictures, so nothing hangs beside them, and the pictures take the height
    the rest leaves, so the whole player fits one screen. */
-.theatre { --pic: clamp(270px, 100svh - 436px, 560px); --gap: 20px; --pw: calc(var(--pic) * (var(--ar-a, 1.33) + var(--ar-b, 1.33)) + var(--gap)); }
+.theatre { --pic: clamp(270px, 100svh - 442px, 560px); --gap: 20px; --pw: calc(var(--pic) * (var(--ar-a, 1.33) + var(--ar-b, 1.33)) + var(--gap)); }
 .th-player, .th-more, .th-note { max-width: var(--pw); margin-inline: auto; }
 .th-player { display: flow-root; }
 .th-bar { margin: 30px 0 14px; scroll-margin-top: 6px; }
 .th-instruction { margin: 0; font-family: var(--display); font-size: clamp(18px, 1.7vw, 23px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; color: var(--th-ink); text-wrap: balance; }
+.is-wordy .th-instruction { font-size: clamp(16px, 1.2vw, 20px); }      /* a long instruction: the player still fits the screen */
 .th-instruction small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-wrap: pretty; color: var(--th-ink-3); }
 /* The steps of the loop: a line from the plan to the check, and back to the next rehearsal. */
 .th-rail { --pic-a: 44px; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; margin: 0 0 12px; padding: 0; list-style: none; font-family: var(--display); }
@@ -797,8 +809,14 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .tc-plan li { display: flex; gap: 11px; padding: 9px 0; font-size: 16px; line-height: 1.4; color: var(--th-ink-2); }
 .tc-plan li i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--twin); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; }
 .tc-plan li span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tc-plan li { transition: color 0.25s; }
+.tc-plan li i { transition: background 0.25s, box-shadow 0.25s; }
+.tc-plan li.is-now { color: var(--th-ink); font-weight: 600; }
+.tc-plan li.is-now i { box-shadow: 0 0 0 4px var(--twin-line); }
+.tc-plan li.is-done i { background: var(--th-ok); }
 .th-card.is-many li { padding: 5px 0; font-size: 14.5px; }
 .th-card.is-many li span { -webkit-line-clamp: 1; }
+@container (min-width: 1080px) { .th-card.is-some li span { -webkit-line-clamp: 2; } }
 /* The subtask now, then the controls on one line with the timeline. */
 .th-now { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-top: 8px; font-family: var(--display); }
 .th-now p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--th-ink-2); }
@@ -877,12 +895,14 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
   .ins-col { height: auto; max-height: 340px; }
   .ins-col + .ins-col { border-left: 0; border-top: 1px solid var(--th-rule); }
   .wall-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wall-end { grid-column: auto; }
+  .th-task.is-large { grid-area: span 2 / span 2; aspect-ratio: 4 / 3; }      /* two fill a row by themselves: no small tile gives it a height */
+  .wall-end { grid-column: span 2; }
 }
 @media (max-width: 760px) {
   .theatre-inner { padding-inline: 16px; }
   .wall-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .wall-end { grid-column: span 2; }
+  .th-task.is-large { grid-area: auto / 1 / auto / -1; aspect-ratio: 4 / 3; }
+  .wall-end { grid-column: 1 / -1; }
   .wall-pick { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .wall-pick button { white-space: nowrap; }
   .tile-name { left: 7px; right: 7px; bottom: 6px; font-size: 11.5px; }
@@ -1380,8 +1400,10 @@ a.pill:hover { border-color: var(--ink-3); }
 .sandbox { margin-top: var(--gap); }
 .sbx { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 16px 20px; }
 .sbx-strip, .sbx-scenes, .sbx-note { grid-column: 1 / -1; }
+.rsc .sbx-note { margin-top: -6px; }
 .sbx-score { grid-area: 1 / 2; display: grid; }
-.sbx-stage { grid-area: 1 / 1; --seam: 50%; position: relative; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--rule); border-radius: 16px; background: #fff; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sbx > .sbx-stage { grid-area: 1 / 1; }
+.sbx-stage { --seam: 50%; position: relative; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--rule); border-radius: 16px; background: #fff; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sbx-stage.is-grabbing { cursor: grabbing; }
 .sbx-stage.is-seam { cursor: ew-resize; }
 .sbx-stage.is-missing { cursor: default; }
@@ -1412,11 +1434,34 @@ a.pill:hover { border-color: var(--ink-3); }
 .sbx-turn.is-back { padding-left: 14px; background: var(--ink); }
 .sbx-turn.is-back svg { display: none; }
 .sbx-turn.is-back:hover { background: var(--ink-2); }
+.sbx-drawers { right: auto; left: 12px; padding-left: 14px; }
 .sbx-turn:focus-visible { outline: 3px solid var(--twin); outline-offset: 2px; }
 .sbx-hint[hidden], .sbx-tag[hidden], .sbx-turn[hidden] { display: none; }
 
 .sbx-thumb { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
 .sbx-thumb img { display: block; width: 100%; height: 100%; }
+/* The real robot's scenes: the same stage, larger, and a picture of each scene beside it, together as high as the stage. */
+.rsc { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
+.rsc .is-3d .is-method { display: none; }      /* there is only one method here, and the arm stands behind its name */
+.rsc-scenes { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.rsc-scenes button { all: unset; box-sizing: border-box; flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.rsc-thumb { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; }
+.rsc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rsc-scenes button:hover img { scale: 1.04; }
+.rsc-words { padding: 11px 14px 13px; font-family: var(--display); }
+.rsc-words b, .rsc-words small { display: block; }
+.rsc-words b { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.rsc-words small { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--ink-3); text-wrap: pretty; }
+.rsc-scenes [aria-checked="true"] { outline: 2.5px solid var(--act); outline-offset: -1px; }
+.rsc-scenes [aria-checked="true"] b { color: var(--act); }
+.rsc-scenes button:focus-visible { outline: 3px solid var(--twin); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  .rsc { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rsc-scenes { flex-direction: row; }
+  .rsc-thumb { flex: none; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 560px) { .rsc-scenes { gap: 10px; } .rsc-words { padding: 9px 11px 11px; } .rsc-words b { font-size: 14px; } .rsc-words small { font-size: 12px; } }
+
 .sbx-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .sbx-strip button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 7px; border-radius: 12px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s; }
 .sbx-strip button:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--twin-line); }
@@ -1514,7 +1559,7 @@ a.pill:hover { border-color: var(--ink-3); }
 
 @media (max-width: 1100px) {
   .sbx { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .sbx-stage, .sbx-score { grid-area: auto; }
+  .sbx > .sbx-stage, .sbx-score { grid-area: auto; }
   .rd { padding: 16px 12px 14px; }
   .rd-svg { max-width: 440px; }
   .sbx-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; margin: 0 -24px; padding: 2px 24px; scroll-padding: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -1613,7 +1658,7 @@ a.pill:hover { border-color: var(--ink-3); }
 
 .footer { margin-top: clamp(110px, 14vh, 170px); }
 /* One rise per block, the first time it comes into view. */
-.js-reveal .paper-grid, .js-reveal .idea, .js-reveal .sbx,
+.js-reveal .paper-grid, .js-reveal .idea, .js-reveal .rsc, .js-reveal .sbx,
 .js-reveal .suite, .js-reveal .chart-grid, .js-reveal .safety {
   opacity: 0; transform: translateY(22px); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }

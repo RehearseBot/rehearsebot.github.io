@@ -38,6 +38,7 @@ const start = (sel, file, method, margin) => {
 })();
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
 start("[data-idea]", "./idea.js", "initIdea");
+start("[data-rsc]", "./real-scenes.js", "initRealScenes");
 start("[data-sbx]", "./sandbox.js", "initSandbox");
 start("[data-rpl]", "./replays.js", "initReplays");
 // The recorded episodes (the theatre).
@@ -121,7 +122,7 @@ for (const pair of document.querySelectorAll("[data-safety-pair], [data-door]"))
 // Sections rise into place once, as they come into view.
 (function initReveal() {
   if (reducedMotion) return;
-  const els = document.querySelectorAll(".paper-grid, .idea, .sbx, .suite, .chart-grid, .safety");
+  const els = document.querySelectorAll(".paper-grid, .idea, .rsc, .sbx, .suite, .chart-grid, .safety");
   document.documentElement.classList.add("js-reveal");
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }

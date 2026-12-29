@@ -75,15 +75,17 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
 
   // One recorded episode shows each task: its first success, or, where none succeeded, its best native score.
   const demo = (t) => t.episodes[0];
-  // The real robot's run stands on the wall among the others (the owner, 2026-12-22: "真机也是galleries里面的一部分，都是一样的").
-  // No score is on its record, only that the agents ended it with every subtask marked done.
-  const ending = (d) => (d.limit === null ? `All ${d.items.length} subtasks done in ${d.minutes} minutes. One recorded run, apart from the results below`
+  // The real robot's runs stand on the wall with the others (the owner, 2026-12-22: "真机也是galleries里面的一部分，都是一样的").
+  // No score is on their records: the operator recorded a success, and every subtask was marked done.
+  const ending = (d) => (d.limit === null ? `${d.items.length === 2 ? "Both" : `All ${d.items.length}`} subtasks done in ${d.minutes} minutes`
     : d.success ? `Succeeded in ${d.minutes} minutes${d.safe ? ", no safety rule broken. The green sphere is the goal region" : ""}`
       : `Did not finish: native score ${Math.round(d.score * 100)} after ${d.minutes} minutes`);
   // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task; thirty since 21 December,
   // ManiGuard's twelve since the 23rd: "galleries没放maniguard吗？"): one
   // video holds every tile's loop (scripts/make_wall.py), each tile draws its cell of it, and its poster until it plays.
   // The tiles are the replay's task picker; a benchmark's name dims the others. Only a run that did not succeed says so.
+  // The real robot's runs lead the wall in the same grid, three tiles wide and high (the owner, 2026-12-29: "我想让真机更突出一点"),
+  // each with a clip of its own and a thin line in as many parts as the run has subtasks, filled as it plays.
   const wall = await (await fetch(`${DATA}wall.json`)).json();
   const [tw, th] = wall.tile;
   const count = (env) => tasks.filter((t) => t.env === env).length;
@@ -97,23 +99,26 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   grid.className = "wall-tiles";
   grid.setAttribute("role", "tablist");
   grid.setAttribute("aria-label", "Tasks");
-  const cells = [];
-  for (const slug of wall.order) {
+  const cells = [], larges = [];
+  for (const slug of [...wall.real, ...wall.order]) {
     const t = tasks.find((x) => x.slug === slug), shown = demo(t);
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "th-task";
+    const real = wall.real.includes(slug), done = wall.done[slug];
+    b.className = real ? "th-task is-large" : "th-task";
     b.setAttribute("role", "tab");
     b.dataset.task = slug;
     b.dataset.env = t.env;
     const end = shown.limit === null ? "every subtask done" : shown.success ? "succeeded" : `did not finish, native score ${Math.round(shown.score * 100)}`;
     b.setAttribute("aria-label", `${t.name}, ${t.env}: ${end}`);
-    b.innerHTML = `<span class="tile-pic"><canvas width="${tw}" height="${th}" aria-hidden="true"></canvas></span><span class="tile-name">${esc(t.name)}</span>`
-      + `<span class="tile-say"><b>${esc(t.name)}</b><small>${esc(t.env)}</small><q>${esc(wall.say[cells.length])}</q></span>`
-      + (t.env === "Real robot" ? `<i class="tile-end is-real">Real robot</i>` : shown.success ? "" : `<i class="tile-end">Score ${Math.round(shown.score * 100)}</i>`);
+    b.innerHTML = `<span class="tile-pic">${real ? `<video muted loop playsinline preload="none" poster="${MEDIA}near/${slug}.webp" aria-hidden="true"></video>`
+      : `<canvas width="${tw}" height="${th}" aria-hidden="true"></canvas>`}</span><span class="tile-name">${esc(t.name)}</span>`
+      + (real ? `<span class="tile-run" style="--t: ${wall.start / wall.loop}" aria-hidden="true">${done.map((z, i) => `<i style="--a: ${done[i - 1] ?? 0}; --z: ${z}"></i>`).join("")}</span>` : "")
+      + `<span class="tile-say"><b>${esc(t.name)}</b>${real ? "" : `<small>${esc(t.env)}</small>`}<q>${esc(wall.say[slug])}</q></span>`
+      + (real ? `<i class="tile-end is-real">Real robot</i>` : shown.success ? "" : `<i class="tile-end">Score ${Math.round(shown.score * 100)}</i>`);
     b.addEventListener("click", () => openTile(b, { scroll: true }));
     grid.append(b);
-    cells.push(b.querySelector("canvas").getContext("2d"));
+    if (real) larges.push(b); else cells.push(b.querySelector("canvas").getContext("2d"));
   }
   grid.insertAdjacentHTML("beforeend", `<p class="wall-end">Each tile is one whole run, in eight seconds.</p>`);   // the grid's last cell
   taskBar.append(pick, grid);
@@ -145,19 +150,31 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   if (!reducedMotion) {
     const next = () => (loop.requestVideoFrameCallback ? loop.requestVideoFrameCallback(frame) : setTimeout(frame, 80));
     const frame = () => { if (loop.readyState >= 2) paint(loop); if (!loop.paused) next(); };
+    for (const b of larges) {
+      const v = b.querySelector("video"), run = b.querySelector(".tile-run");
+      const tick = () => { if (v.readyState >= 2) run.style.setProperty("--t", (v.currentTime / wall.loop).toFixed(4)); if (!v.paused) requestAnimationFrame(tick); };
+      v.addEventListener("playing", tick);
+    }
     new IntersectionObserver((entries) => {
+      for (const v of larges.map((b) => b.querySelector("video"))) {
+        if (!entries[0].isIntersecting) { v.pause(); continue; }
+        if (!v.src) { v.src = `${MEDIA}near/${v.closest(".th-task").dataset.task}.mp4`; v.currentTime = wall.start; }
+        v.play().catch(() => {});
+      }
       if (!entries[0].isIntersecting) { loop.pause(); return; }
       if (!loop.src) { loop.src = `${MEDIA}wall.mp4`; loop.currentTime = wall.start; }
       loop.play().then(next).catch(() => {});
     }, { threshold: 0.1 }).observe(grid);
   }
-  // Arrow keys move along the wall, by a tile or by a row of it (its columns depend on the screen).
+  // Arrow keys move along the wall: to the tile before or after, or to the nearest one in the row above or below.
   taskBar.addEventListener("keydown", (e) => {
-    const row = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: row, ArrowUp: -row }[e.key];
-    const all = tileEls(), i = all.indexOf(document.activeElement);
-    if (!step || i < 0) return;
-    const next = all[(i + step + all.length) % all.length];
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key], down = { ArrowDown: true, ArrowUp: false }[e.key];
+    const all = tileEls(), i = all.indexOf(document.activeElement), from = all[i];
+    if (i < 0 || (!step && down == null)) return;
+    const off = (b) => (down ? b.offsetTop - from.offsetTop - from.offsetHeight : from.offsetTop - b.offsetTop - b.offsetHeight);
+    const aside = (b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - from.offsetLeft - from.offsetWidth / 2);
+    const beyond = step ? [] : all.filter((b) => off(b) >= 0).sort((a, b) => Math.round(off(a) - off(b)) || aside(a) - aside(b));
+    const next = step ? all[(i + step + all.length) % all.length] : beyond[0] || all.at(down ? 0 : -1);
     next.focus({ preventScroll: true });
     next.scrollIntoView({ block: "nearest" });
     openTile(next);
@@ -187,6 +204,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     state.data = d;
     state.run = -2;
     instruction.innerHTML = `${esc(d.instruction ? `“${d.instruction}”` : state.task.name)}<small>${d.env}, ${esc(state.task.robot)}. ${ending(d)}.</small>`;
+    root.classList.toggle("is-wordy", (d.instruction || "").length > 160);
     const [aw, ah] = AR[d.env], [bw, bh] = SIM_AR[d.env];
     root.style.setProperty("--ar-a", (aw / ah).toFixed(3));
     root.style.setProperty("--ar-b", (bw / bh).toFixed(3));
@@ -303,19 +321,22 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     player.dataset.phase = phase;
     player.dataset.verdict = building || !state.data.runs[state.run] ? "" : state.data.runs[state.run].rehearsal;
     rail.show(phase);
-    card.hidden = !building;
-    card.dataset.card = building ? phase : "";
-    if (was === "reconstruct" && phase === "rehearse") sweep();
+    const plan = state.data.pictures === false;
+    card.hidden = !building && !plan;
+    card.dataset.card = building ? phase : plan ? "plan" : "";
+    if (was === "reconstruct" && phase === "rehearse" && !plan) sweep();
     const [a, b] = captions(phase, x);
     if (simSay.innerHTML !== a) simSay.innerHTML = a;
     if (realSay.innerHTML !== b) realSay.innerHTML = b;
     if (building) clock.textContent = `${state.data.minutes} minutes in all`;
   }
-  // Before the first program the sandbox's screen shows the plan, then who builds the sandbox.
+  // Before the first program the sandbox's screen shows the plan, then who builds the sandbox. A run without pictures of
+  // its sandbox (`pictures: false`, scripts/export_episodes.py) keeps the plan there, each subtask ticked when it is done.
   function planCard(d) {
-    card.innerHTML = `<div class="tc-plan"><p>The plan: ${d.items.length} subtasks, each with a condition to check</p><ol>${d.items.map((it, i) => `<li><i>${i + 1}</i><span>${esc(it.text)}</span></li>`).join("")}</ol></div>`
+    card.innerHTML = `<div class="tc-plan"><p>The plan: ${d.items.length} subtasks, each checked</p><ol>${d.items.map((it, i) => `<li><i>${i + 1}</i><span>${esc(it.text)}</span></li>`).join("")}</ol></div>`
       + `<div class="tc-build"><img src="assets/media/mascots/reconstructor.webp" alt="" width="120" height="120"><p>The Reconstructor builds the sandbox</p></div>`;
     card.classList.toggle("is-many", d.items.length > 4);
+    card.classList.toggle("is-some", d.items.length > 4 && d.items.length < 7);
     nowLine.innerHTML = d.items.map((it, i) => `<span><b>Subtask ${i + 1} of ${d.items.length}</b> ${esc(it.text)}</span>`).join("");
   }
   // The phase at a step, without pauses (a seek, a paused replay, reduced motion): a refit or a review on that very
@@ -434,6 +455,11 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (!dir.on) show(...phaseAt(step));
     // A chapter is ticked once the Planner has marked its subtask done; the current one is lit.
     const done = new Set(d.reviews.filter((v) => v.step <= step).flatMap((v) => v.done));
+    card.querySelectorAll("li").forEach((li, k) => {
+      const id = d.items[k].id, ok = done.has(id);
+      li.classList.toggle("is-now", !ok && i >= 0 && d.runs[i].item === id);
+      if (li.classList.toggle("is-done", ok) !== li.ok) { li.ok = ok; li.firstChild.textContent = ok ? "✓" : k + 1; }
+    });
     for (const c of chapEls) {
       const now = step >= c.a && (step < c.b || c.b === d.steps), ok = done.has(c.item) && step >= c.b - 1;
       c.el.classList.toggle("is-now", now);

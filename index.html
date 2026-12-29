@@ -10,9 +10,9 @@
   <!-- the fonts are served with the page and swap in when they arrive (a preload of the title's face competed with the
        stylesheets and put off the first paint by 0.25 s on a slow phone) -->
   <link rel="stylesheet" href="assets/css/fonts.css?v=3eb09899">
-  <link rel="stylesheet" href="assets/css/site.css?v=b67ef28c">
+  <link rel="stylesheet" href="assets/css/site.css?v=1edcc4e3">
   <link rel="stylesheet" href="assets/css/stages.css?v=714c8e48">
-  <script type="importmap">{"imports":{"three":"./vendor/three/three.min.js?v=186.3","./assets/js/demo.js":"./assets/js/demo.js?v=e3e517e5","./assets/js/episodes.js":"./assets/js/episodes.js?v=198b2c43","./assets/js/film.js":"./assets/js/film.js?v=f5b0cfc9","./assets/js/fx.js":"./assets/js/fx.js?v=9bf9af02","./assets/js/grid.js":"./assets/js/grid.js?v=6e74eb1a","./assets/js/hero.js":"./assets/js/hero.js?v=ceec3918","./assets/js/idea.js":"./assets/js/idea.js?v=53a95556","./assets/js/lens.js":"./assets/js/lens.js?v=2ed5e71c","./assets/js/loopviz.js":"./assets/js/loopviz.js?v=b3cd9b9c","./assets/js/main.js":"./assets/js/main.js?v=9bd5e258","./assets/js/mesh-file.js":"./assets/js/mesh-file.js?v=28ce4260","./assets/js/rail.js":"./assets/js/rail.js?v=e9371895","./assets/js/recon-model.js":"./assets/js/recon-model.js?v=ab9b90a3","./assets/js/recon-scores.js":"./assets/js/recon-scores.js?v=25ff0e5a","./assets/js/replays.js":"./assets/js/replays.js?v=6389d3ac","./assets/js/results.js":"./assets/js/results.js?v=3bc11a2c","./assets/js/sandbox.js":"./assets/js/sandbox.js?v=2f088053","./assets/js/try/program.js":"./assets/js/try/program.js?v=2674fb32","./assets/js/try/stage.js":"./assets/js/try/stage.js?v=dde3c982","./assets/js/try/worker.js":"./assets/js/try/worker.js?v=4ce5f735"}}</script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.min.js?v=186.3","./assets/js/demo.js":"./assets/js/demo.js?v=e3e517e5","./assets/js/episodes.js":"./assets/js/episodes.js?v=46f8a5f6","./assets/js/film.js":"./assets/js/film.js?v=f5b0cfc9","./assets/js/fx.js":"./assets/js/fx.js?v=9bf9af02","./assets/js/grid.js":"./assets/js/grid.js?v=6e74eb1a","./assets/js/hero.js":"./assets/js/hero.js?v=ceec3918","./assets/js/idea.js":"./assets/js/idea.js?v=53a95556","./assets/js/lens.js":"./assets/js/lens.js?v=dbb2d101","./assets/js/loopviz.js":"./assets/js/loopviz.js?v=b3cd9b9c","./assets/js/main.js":"./assets/js/main.js?v=6502bb4e","./assets/js/mesh-file.js":"./assets/js/mesh-file.js?v=21521523","./assets/js/rail.js":"./assets/js/rail.js?v=e9371895","./assets/js/real-scenes.js":"./assets/js/real-scenes.js?v=2dc9d73f","./assets/js/recon-model.js":"./assets/js/recon-model.js?v=60705fa4","./assets/js/recon-scores.js":"./assets/js/recon-scores.js?v=25ff0e5a","./assets/js/recon-stage.js":"./assets/js/recon-stage.js?v=85412ae7","./assets/js/replays.js":"./assets/js/replays.js?v=6389d3ac","./assets/js/results.js":"./assets/js/results.js?v=3bc11a2c","./assets/js/sandbox.js":"./assets/js/sandbox.js?v=cbe6391d","./assets/js/try/program.js":"./assets/js/try/program.js?v=2674fb32","./assets/js/try/stage.js":"./assets/js/try/stage.js?v=dde3c982","./assets/js/try/worker.js":"./assets/js/try/worker.js?v=4ce5f735"}}</script>
   <link rel="preload" href="assets/media/hero/film/land_first.webp" as="image" fetchpriority="high" media="(min-aspect-ratio: 19/20)">
   <link rel="preload" href="assets/media/hero/film/port_first.webp" as="image" fetchpriority="high" media="not all and (min-aspect-ratio: 19/20)">
 </head>
@@ -234,7 +234,7 @@
           <summary>The program’s code and records</summary>
           <div class="th-inspector" data-th-inspector></div>
         </details>
-        <p class="th-note">One recorded run per task: its first success or, for the two tasks without one, its best score. The sandbox shows the last frame of each rehearsal.</p>
+        <p class="th-note">One recorded run per task. On the benchmarks it is the task’s first success or, for the two tasks without one, its best score. The sandbox shows the last frame of each rehearsal; in “Wipe a plate, pour an orange” the plan stands in its place.</p>
       </div>
     </section>
 
@@ -257,6 +257,24 @@
           <a class="door-go" href="demo/" target="_blank" rel="noopener">Open the demo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6L7 17"/></svg></a>
           <p>Live in your browser, in a new tab. LIBERO, a simulated benchmark, stands in for the real robot.</p>
         </div>
+      </div>
+      <div class="wrap sbx-head">
+        <h3>The real robot’s scenes, rebuilt from its two cameras</h3>
+      </div>
+      <div class="wrap rsc" data-rsc>
+        <div class="sbx-stage" data-sbx-stage>
+          <div class="sbx-half is-photo"><img data-sbx-photo alt="The photo from the robot’s fixed camera." width="640" height="480"></div>
+          <div class="sbx-half is-picture"><img data-sbx-picture alt="The reconstruction, through the photo's camera." width="1280" height="960"></div>
+          <canvas data-sbx-canvas tabindex="0" aria-label="The reconstruction in 3D. Drag or use the arrow keys to turn it."></canvas>
+          <span class="sbx-seam" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" data-sbx-seam aria-label="Move the seam between the photo and the reconstruction">
+          <span class="sbx-tag is-photo" data-sbx-photo-tag>Photo</span>
+          <span class="sbx-tag is-method" data-sbx-method-tag aria-live="polite"></span>
+          <p class="sbx-hint" data-sbx-hint hidden></p>
+          <button type="button" class="sbx-turn" data-sbx-turn><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-sbx-turn-label>View in 3D</span></button>
+        </div>
+        <div class="rsc-scenes" data-rsc-scenes role="radiogroup" aria-label="Scene"></div>
+        <p class="sbx-note">The table and everything on it are rebuilt. The robot is its maker’s model, set to the measured joints.</p>
       </div>
       <div class="wrap sbx-head">
         <h3>Thirty scenes, rebuilt from photos by five methods</h3>
@@ -483,6 +501,6 @@
     <video class="film-video" controls playsinline preload="none" data-hd="assets/media/video/rehearsebot-film-v14c-1080p.mp4" data-sd="assets/media/video/rehearsebot-film-v14c-720p.mp4" data-poster="assets/media/video/rehearsebot-film-v14-poster.webp"></video>
   </dialog>
 
-  <script type="module" src="assets/js/main.js?v=9bd5e258"></script>
+  <script type="module" src="assets/js/main.js?v=6502bb4e"></script>
 </body>
 </html>
