@@ -3,7 +3,8 @@
 The project page of **RehearseBot: Specification-Grounded Rehearsal in Physical Sandboxes for Agentic
 Manipulation**: https://rehearsebot.github.io/
 
-This repository holds only the built page. The paper and the code are in preparation.
+This repository holds only the built page. The paper is on arXiv: https://arxiv.org/abs/2612.24939. The code is in
+preparation.
 
 Third-party material on the page and its licences: the ARX X5 meshes from RoboDojo (MIT License); the Franka and
 Robotiq meshes from robosuite, example-robot-data and MuJoCo Menagerie; three.js (MIT License, `vendor/three/LICENSE`);
