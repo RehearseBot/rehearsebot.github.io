@@ -78,7 +78,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   const demo = (t) => t.episodes[0];
   // The real robot's runs stand on the wall with the others (the owner, 2026-12-22: "真机也是galleries里面的一部分，都是一样的").
   // No score is on their records: the operator recorded a success, and every subtask was marked done.
-  const ending = (d) => (d.limit === null ? `${d.items.length === 2 ? "Both" : `All ${d.items.length}`} subtasks done in ${d.minutes} minutes`
+  const ending = (d) => (d.limit === null ? `${d.items.length === 2 ? "Both" : `All ${d.items.length}`} subtasks done in ${d.minutes} minutes${d.prebuilt ? ", in a sandbox built beforehand" : ""}`
     : d.success ? `Succeeded in ${d.minutes} minutes${d.safe ? ", no safety rule broken. The green sphere is the goal region" : ""}`
       : `Did not finish: native score ${Math.round(d.score * 100)} after ${d.minutes} minutes`);
   // The wall (the owner, 2026-12-10, after AMP's galleries: live tiles, one run per task; thirty since 21 December,
@@ -309,7 +309,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     return `${v.count > 1 ? `${v.count} reviews; the last: ` : ""}${head} ${esc(cut(v.reason.split(/(?<=[.!?])\s/)[0], 100))}`;
   }
   function captions(phase, x) {
-    if (phase === "plan") return ["Not built yet.", "Waiting for a program."];
+    if (phase === "plan") return [state.data.prebuilt ? "Built before this run." : "Not built yet.", "Waiting for a program."];
     if (phase === "reconstruct") return ["Built from the robot’s cameras.", "Waiting for a program."];
     const at = phase === "sync" || phase === "verify" ? runAt(x.step) : state.data.runs.indexOf(x), r = state.data.runs[at], before = state.data.runs[at - 1];
     if (phase === "rehearse") return [rehearsed(r), before ? `${ran(before, true)}.` : "Waiting for the rehearsal."];
@@ -330,12 +330,23 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (simSay.innerHTML !== a) simSay.innerHTML = a;
     if (realSay.innerHTML !== b) realSay.innerHTML = b;
     if (building) clock.textContent = `${state.data.minutes} minutes in all`;
+    keepInView();
+  }
+  // The plan's list moves so that the subtask now is in the middle of what is seen of it.
+  function keepInView() {
+    const list = card.querySelector("ol"), r = state.data.runs[state.run], li = list?.children[r ? itemNo(r.item) - 1 : 0];
+    if (!li || !list.clientHeight) return;        // not shown now
+    const seen = list.clientHeight - 44, top = list.scrollHeight - 44 <= seen ? 0 : Math.max(0, Math.min(li.offsetTop - list.offsetTop - (seen - li.offsetHeight) / 2, list.scrollHeight - list.clientHeight));
+    if (list.goal === top) return;
+    list.goal = top;
+    list.classList.toggle("is-up", top > 0);
+    list.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
   }
   // Before the first program the sandbox's screen shows the plan, then who builds the sandbox. A run without pictures of
   // its sandbox (`pictures: false`, scripts/export_episodes.py) keeps the plan there, each subtask ticked when it is done.
   function planCard(d) {
     card.innerHTML = `<div class="tc-plan"><p>The plan: ${d.items.length} subtasks, each checked</p><ol>${d.items.map((it, i) => `<li><i>${i + 1}</i><span>${esc(it.text)}</span></li>`).join("")}</ol></div>`
-      + `<div class="tc-build"><img src="${fileAt("assets/media/mascots/reconstructor.webp")}" alt="" width="120" height="120"><p>The Reconstructor builds the sandbox</p></div>`;
+      + `<div class="tc-build"><img src="${fileAt("assets/media/mascots/reconstructor.webp")}" alt="" width="120" height="120"><p>${d.prebuilt ? "The sandbox was built before this run" : "The Reconstructor builds the sandbox"}</p></div>`;
     card.classList.toggle("is-many", d.items.length > 4);
     card.classList.toggle("is-some", d.items.length > 4 && d.items.length < 7);
     nowLine.innerHTML = d.items.map((it, i) => `<span><b>Subtask ${i + 1} of ${d.items.length}</b> ${esc(it.text)}</span>`).join("");
@@ -343,12 +354,11 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // The phase at a step, without pauses (a seek, a paused replay, reduced motion): a refit or a review on that very
   // step, else Rehearse on a program's first step, Execute inside it, Plan before the first.
   function phaseAt(step) {
-    const d = state.data;
+    const d = state.data, i = runAt(step);
+    if (i < 0) return ["plan"];                  // a review can come before any program has run: nothing to show for it yet
     const rvs = d.reviews.filter((v) => v.step === step), rf = d.refits.find((f) => f.step === step);
     if (rvs.length) return ["verify", { ...rvs[rvs.length - 1], count: rvs.length }];
     if (rf) return ["sync", rf];
-    const i = runAt(step);
-    if (i < 0) return ["plan"];
     return step === d.runs[i].steps[0] ? ["rehearse", d.runs[i]] : ["execute", d.runs[i]];
   }
   // The director: while the replay plays, the video holds on these moments so it can be read. A pause shrinks
@@ -390,6 +400,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   function crossed(a, b) {
     if (reducedMotion) return false;
     const d = state.data, ev = [];
+    a = Math.max(a, d.runs[0].steps[0] - 1);     // not what came before the first program
     for (const f of d.refits) if (f.step != null && f.step > a && f.step <= b) ev.push([f.step, 0, "sync", f]);
     // reviews on one step make one pause (organic-3 has 55 on its last), showing the last of them
     const byStep = new Map();

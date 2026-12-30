@@ -713,7 +713,7 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .tile-name { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 8px; font-family: var(--display); font-size: 13.5px; font-weight: 600; line-height: 1.2; color: #fff; text-wrap: balance; }
 .tile-end { position: absolute; z-index: 1; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; font: 600 11.5px/1.2 var(--display); color: var(--th-warn); background: rgba(2, 7, 14, 0.76); }
 .tile-end.is-real { color: #fff; background: #c4640f; }
-.th-task.is-large { grid-area: span 3 / span 3; aspect-ratio: auto; border-radius: 14px; }
+.th-task.is-large { grid-area: span 3 / span 3; aspect-ratio: 4 / 3; border-radius: 14px; }      /* three fill the first rows by themselves: no small tile gives those a height */
 .is-large .tile-pic { border-radius: 14px; }
 .is-large .tile-pic video { opacity: 1; }
 .is-large .tile-pic::after { inset: 62% 0 0; }
@@ -754,7 +754,8 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .th-player { display: flow-root; }
 .th-bar { margin: 30px 0 14px; scroll-margin-top: 6px; }
 .th-instruction { margin: 0; font-family: var(--display); font-size: clamp(18px, 1.7vw, 23px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; color: var(--th-ink); text-wrap: balance; }
-.is-wordy .th-instruction { font-size: clamp(16px, 1.2vw, 20px); }      /* a long instruction: the player still fits the screen */
+.is-wordy .th-bar { margin-bottom: 7px; }      /* a long instruction: the player still fits the screen */
+.is-wordy .th-instruction { font-size: clamp(16px, 1.2vw, 20px); }
 .th-instruction small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-wrap: pretty; color: var(--th-ink-3); }
 /* The steps of the loop: a line from the plan to the check, and back to the next rehearsal. */
 .th-rail { --pic-a: 44px; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; margin: 0 0 12px; padding: 0; list-style: none; font-family: var(--display); }
@@ -800,12 +801,15 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .th-card { position: absolute; inset: 0; background: #f6fafd; font-family: var(--display); color: var(--th-ink); }
 .th-card[hidden] { display: none; }
 .th-card > div { display: none; position: absolute; inset: 0; }
-.th-card[data-card="plan"] .tc-plan { display: block; }
+.th-card[data-card="plan"] .tc-plan { display: flex; flex-direction: column; }
 .th-card[data-card="reconstruct"] .tc-build { display: grid; place-content: center; justify-items: center; }
 .tc-plan { padding: clamp(14px, 4%, 26px) clamp(14px, 4%, 28px) 0; mask-image: linear-gradient(#000 82%, transparent 98%); }
 .tc-plan p, .tc-build p { margin: 0; font-size: 17px; font-weight: 650; }
 .tc-build p { margin-top: 10px; }
-.tc-plan ol { margin: 12px 0 0; padding: 0; list-style: none; }
+/* A run without pictures of its sandbox keeps its plan here to the end: where the list is longer than the screen, it moves
+   so that the subtask now is seen (keepInView in episodes.js); the room at its foot lets the last one clear the fade. */
+.tc-plan ol { flex: 1; min-height: 0; overflow: hidden; margin: 12px 0 0 -5px; padding: 0 0 44px 5px; list-style: none; }
+.tc-plan ol.is-up { mask-image: linear-gradient(transparent, #000 24px); }
 .tc-plan li { display: flex; gap: 11px; padding: 9px 0; font-size: 16px; line-height: 1.4; color: var(--th-ink-2); }
 .tc-plan li i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--twin); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; }
 .tc-plan li span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -860,7 +864,7 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
 .tl-run.is-now.is-failed { background: repeating-linear-gradient(135deg, var(--twin) 0 3px, #cfe4f5 3px 6px); }
 .tl-head { position: absolute; top: -4px; bottom: -2px; left: calc(100% * var(--p, 0)); width: 2px; margin-left: -1px; background: var(--th-ink); pointer-events: none; z-index: 4; }
 .tl-head::before { content: ""; position: absolute; left: -4px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--th-ink); }
-.th-legend { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: -5px 0 0; font-family: var(--display); font-size: 12.5px; color: var(--th-ink-3); }
+.th-legend { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: -5px 0 0; font-family: var(--display); font-size: 12.5px; color: var(--th-ink-3); }
 .tl-key { position: relative; display: inline-block; width: 18px; height: 10px; margin-right: 7px; border-radius: 3px; overflow: hidden; vertical-align: -1px; }
 /* Behind the fold: the program's code, its rehearsals, its run on the robot and the Planner's latest review. */
 .th-more { margin-top: 24px; border-radius: 14px; background: var(--th-panel); border: 1px solid var(--th-rule); font-family: var(--display); }
@@ -894,9 +898,10 @@ pre.bddl { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(-
   .th-inspector { grid-template-columns: minmax(0, 1fr); }
   .ins-col { height: auto; max-height: 340px; }
   .ins-col + .ins-col { border-left: 0; border-top: 1px solid var(--th-rule); }
-  .wall-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .th-task.is-large { grid-area: span 2 / span 2; aspect-ratio: 4 / 3; }      /* two fill a row by themselves: no small tile gives it a height */
-  .wall-end { grid-column: span 2; }
+  .wall-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .th-task.is-large { grid-area: span 2 / span 2; }
+  .is-large .tile-name { font-size: 18px; }
+  .wall-end { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .theatre-inner { padding-inline: 16px; }
@@ -1304,8 +1309,8 @@ a.pill:hover { border-color: var(--ink-3); }
 .idea-pane.is-real { border-radius: 16px 4px 4px 16px; } .idea-pane.is-sim { border-radius: 4px 16px 16px 4px; }
 .idea-pane canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background-size: cover; }
 /* the first pictures are asked for as the reader comes near (main.js): the opening gets the connection first */
-.idea.is-near .is-real canvas { background-image: url("../media/real/pair_real.webp?v=89184208"); }
-.idea.is-near .is-sim canvas { background-image: url("../media/real/pair_sandbox.webp?v=89184208"); }
+.idea.is-near .is-real canvas { background-image: url("../media/real/pair_real.webp?v=5bd4ce3b"); }
+.idea.is-near .is-sim canvas { background-image: url("../media/real/pair_sandbox.webp?v=5bd4ce3b"); }
 .idea-pane figcaption { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 8px; background: rgba(5, 8, 12, 0.78); font-family: var(--display); font-size: 14px; color: #c9d4df; }
 .idea-pane figcaption b { margin-right: 5px; font-weight: 650; }
 .idea-pane.is-real b { color: var(--act); } .idea-pane.is-sim b { color: var(--twin); }
@@ -1313,9 +1318,7 @@ a.pill:hover { border-color: var(--ink-3); }
 .idea-cond li { display: flex; align-items: center; gap: 9px; }
 .idea-cond li::before { content: "·"; width: 12px; text-align: center; font: 700 14px/1.4 var(--display); color: var(--ink-3); }
 .idea-cond li[data-held="true"]::before { content: "✓"; color: var(--holds); }
-.idea-cond li[data-held="false"]::before { content: "✕"; color: var(--breaks); }
 .idea-pane.is-sim::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 3px transparent; transition: box-shadow 0.2s; }
-.idea[data-verdict="fail"] .is-sim::after { box-shadow: inset 0 0 0 3px var(--breaks); }
 .idea[data-verdict="pass"] .is-sim::after { box-shadow: inset 0 0 0 3px var(--holds); }
 .idea-pause { all: unset; box-sizing: border-box; position: absolute; right: 14px; bottom: 14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgba(5, 8, 12, 0.78); color: #fff; cursor: pointer; }
 .idea-pause svg { width: 16px; height: 16px; fill: currentColor; }
