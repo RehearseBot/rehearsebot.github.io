@@ -1,6 +1,7 @@
 // One reconstruction in 3D, seen through the photo's own camera (its pose and its lens) and turned about the point the
 // middle of the photo looks at. Its light is already in its surface (scripts/recon30/light.py), so nothing is lit here.
 // Drawn only when something changed.
+import { fileAt } from "./files.js";
 import * as THREE from "three";
 import { readGrains, readMesh } from "./mesh-file.js";
 
@@ -51,7 +52,7 @@ export function createViewer(canvas, { folder = "recon30", reducedMotion = false
 
   async function read(scene, method) {
     const base = `assets/data/${folder}/${scene.id}/${method}`, meta = scene.built[method];
-    const [{ position, uv, index }, map, loose] = await Promise.all([readMesh(`${base}.bin`, meta), loader.loadAsync(`${base}.webp`), meta.grains && readGrains(`${base}_grains.bin`, meta.grains)]);
+    const [{ position, uv, index }, map, loose] = await Promise.all([readMesh(fileAt(`${base}.bin`), meta), loader.loadAsync(fileAt(`${base}.webp`)), meta.grains && readGrains(fileAt(`${base}_grains.bin`), meta.grains)]);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(position, 3));
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));

@@ -1,11 +1,13 @@
 // One recorded motion, replayed: in the scene it was recorded in, in RehearseBot's reconstruction and in the four other methods'
 // (assets/data/replays.json, scripts/recon30/replays.py). The seven films of a scene have the same frames, so they start together,
 // and the first one's clock holds the others to it. The methods' names come from the page's own table of scores.
+import { fileAt } from "./files.js";
+
 const NAMES = { run: "Original run", scene: "Original scene, replayed" };
 const HOLD = 1600;                  // ms on the last frame, where the outcomes are read, before the films start over
 
 export async function initReplays(root, { reducedMotion = false } = {}) {
-  const { films } = await fetch("assets/data/replays.json").then((r) => { if (!r.ok) throw new Error(`replays.json: ${r.status}`); return r.json(); });
+  const { films } = await fetch(fileAt("assets/data/replays.json")).then((r) => { if (!r.ok) throw new Error(`replays.json: ${r.status}`); return r.json(); });
   const $ = (name) => root.querySelector(`[data-rpl-${name}]`);
   const tabs = $("tabs"), grid = $("grid"), does = $("does"), note = $("note"), button = $("play"), bar = $("bar");
   const name = (id) => NAMES[id] || document.querySelector(`[data-sbx-scores] tr[data-method="${id}"] th`).textContent;
@@ -18,7 +20,7 @@ export async function initReplays(root, { reducedMotion = false } = {}) {
 
   function show() {
     stop();
-    const f = film(), file = (id, kind) => `assets/media/replays/${f.id}_${id}.${kind}`;
+    const f = film(), file = (id, kind) => fileAt(`assets/media/replays/${f.id}_${id}.${kind}`);
     for (const v of videos) { v.removeAttribute("src"); v.load(); }        // lets go of the films no longer shown
     for (const b of tabs.children) b.setAttribute("aria-pressed", String(b.dataset.film === f.id));
     does.textContent = f.does;

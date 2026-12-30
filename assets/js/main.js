@@ -48,7 +48,7 @@ whenNear(document.querySelector("[data-theatre]"), async () => {
     stages.theatre = await (await import("./episodes.js")).initTheatre(root, { reducedMotion });
   } catch (err) {
     console.error("The episodes could not start:", err);
-    root.querySelector("[data-th-inspector]").innerHTML = '<p class="th-loading">The episodes could not be loaded.</p>';
+    root.querySelector("[data-th-inspector]").innerHTML = '<p class="th-loading">The replays could not be loaded. Reload the page to try again.</p>';
   }
 });
 if (params.has("debug")) window.__stages = stages;

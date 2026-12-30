@@ -1,9 +1,10 @@
 // The main result as a picture: a column per task, a square per episode, a row per method (assets/data/suite.json, the
 // counts behind the paper's table). Pointing at a column, or moving along the columns with the arrow keys, names the task
 // and every method's count under the picture; pressing it opens the task's recorded run in the replay.
+import { fileAt } from "./files.js";
 
 export async function initSuite(root, { onPick } = {}) {
-  const s = await (await fetch("assets/data/suite.json")).json();
+  const s = await (await fetch(fileAt("assets/data/suite.json"))).json();
   const n = s.episodes, line = root.querySelector("[data-suite-line]"), idle = line.textContent;
   const plot = root.querySelector("[data-suite]");
   const share = (wins, tasks) => ((100 * wins) / (tasks * n)).toFixed(1);

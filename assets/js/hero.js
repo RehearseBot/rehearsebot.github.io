@@ -15,6 +15,7 @@
 // the camera grid.js draws the floor with (.day in site.css, shown from the title page on, .is-day).
 // Reduced motion: one screen, the title page.
 
+import { fileAt } from "./files.js";
 import { initGrid } from "./grid.js";
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -112,7 +113,7 @@ export async function initHero(root, { reducedMotion }) {
     return false;
   }
 
-  const F = await fetch(DIR + "film.json").then((r) => r.json());
+  const F = await fetch(fileAt(`${DIR}film.json`)).then((r) => r.json());
   const grid = initGrid(dayGrid, F.camera_end);
 
   // ---------- the film ----------
@@ -139,7 +140,7 @@ export async function initHero(root, { reducedMotion }) {
     b.asked = true;
     b.v.addEventListener("canplaythrough", () => { if (i === 0) world.classList.add("is-live"); ask(i + 1); }, { once: true });
     b.v.preload = "auto";
-    b.v.src = `${DIR}${view}_${i + 1}.mp4`;
+    b.v.src = fileAt(`${DIR}${view}_${i + 1}.mp4`);
     b.v.load();
   }
   // Bring a page's picture up: its part from the start (page 1: the first picture; the title page: the day, over them all).

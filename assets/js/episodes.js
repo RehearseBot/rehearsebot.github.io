@@ -7,6 +7,7 @@
 // A director paces the replay so it can be read: Plan and Reconstruct before the first program, a Rehearse pause as each
 // program begins, then Execute while its steps play, and a Sync or Verify pause at a physics refit or a Planner's review.
 
+import { fileAt } from "./files.js";
 import { initLens } from "./lens.js";
 import { initRail } from "./rail.js";
 
@@ -52,7 +53,7 @@ function highlight(code) {
 }
 
 export async function initTheatre(root, { reducedMotion = false } = {}) {
-  const index = await (await fetch(`${DATA}index.json`)).json();
+  const index = await (await fetch(fileAt(`${DATA}index.json`))).json();
   const tasks = index.tasks;
   const $ = (sel) => root.querySelector(sel);
   const taskBar = $("[data-th-tasks]");
@@ -86,7 +87,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // The tiles are the replay's task picker; a benchmark's name dims the others. Only a run that did not succeed says so.
   // The real robot's runs lead the wall in the same grid, three tiles wide and high (the owner, 2026-12-29: "我想让真机更突出一点"),
   // each with a clip of its own and a thin line in as many parts as the run has subtasks, filled as it plays.
-  const wall = await (await fetch(`${DATA}wall.json`)).json();
+  const wall = await (await fetch(fileAt(`${DATA}wall.json`))).json();
   const [tw, th] = wall.tile;
   const count = (env) => tasks.filter((t) => t.env === env).length;
   const pick = document.createElement("div");
@@ -111,7 +112,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     b.dataset.env = t.env;
     const end = shown.limit === null ? "every subtask done" : shown.success ? "succeeded" : `did not finish, native score ${Math.round(shown.score * 100)}`;
     b.setAttribute("aria-label", `${t.name}, ${t.env}: ${end}`);
-    b.innerHTML = `<span class="tile-pic">${real ? `<video muted loop playsinline preload="none" poster="${MEDIA}near/${slug}.webp" aria-hidden="true"></video>`
+    b.innerHTML = `<span class="tile-pic">${real ? `<video muted loop playsinline preload="none" poster="${fileAt(`${MEDIA}near/${slug}.webp`)}" aria-hidden="true"></video>`
       : `<canvas width="${tw}" height="${th}" aria-hidden="true"></canvas>`}</span><span class="tile-name">${esc(t.name)}</span>`
       + (real ? `<span class="tile-run" style="--t: ${wall.start / wall.loop}" aria-hidden="true">${done.map((z, i) => `<i style="--a: ${done[i - 1] ?? 0}; --z: ${z}"></i>`).join("")}</span>` : "")
       + `<span class="tile-say"><b>${esc(t.name)}</b>${real ? "" : `<small>${esc(t.env)}</small>`}<q>${esc(wall.say[slug])}</q></span>`
@@ -130,7 +131,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   });
   const paint = (src) => cells.forEach((c, i) => c.drawImage(src, (i % wall.cols) * tw, Math.floor(i / wall.cols) * th, tw, th, 0, 0, tw, th));
   const poster = new Image();
-  poster.src = `${MEDIA}wall.webp`;
+  poster.src = fileAt(`${MEDIA}wall.webp`);
   poster.decode().then(() => { if (!loop.currentTime || loop.readyState < 2) paint(poster); }).catch(() => {});
   const loop = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "none" });
   const tileEls = () => [...taskBar.querySelectorAll(".th-task")];
@@ -143,7 +144,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     const box = root.querySelector(".th-screens").getBoundingClientRect();
     if (box.top > innerHeight * 0.55 || box.bottom < 80) showReplay();
   }
-  initLens(grid, { clip: (slug) => `${MEDIA}near/${slug}.mp4`, now: () => (loop.readyState >= 2 ? loop.currentTime : wall.start), still: reducedMotion });
+  initLens(grid, { clip: (slug) => fileAt(`${MEDIA}near/${slug}.mp4`), now: () => (loop.readyState >= 2 ? loop.currentTime : wall.start), still: reducedMotion });
   const showReplay = () => root.querySelector(".th-bar").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   // The wall plays only while it is in view (its video is asked for the first time it is), never under reduced motion,
   // where the tiles keep the poster.
@@ -158,11 +159,11 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     new IntersectionObserver((entries) => {
       for (const v of larges.map((b) => b.querySelector("video"))) {
         if (!entries[0].isIntersecting) { v.pause(); continue; }
-        if (!v.src) { v.src = `${MEDIA}near/${v.closest(".th-task").dataset.task}.mp4`; v.currentTime = wall.start; }
+        if (!v.src) { v.src = fileAt(`${MEDIA}near/${v.closest(".th-task").dataset.task}.mp4`); v.currentTime = wall.start; }
         v.play().catch(() => {});
       }
       if (!entries[0].isIntersecting) { loop.pause(); return; }
-      if (!loop.src) { loop.src = `${MEDIA}wall.mp4`; loop.currentTime = wall.start; }
+      if (!loop.src) { loop.src = fileAt(`${MEDIA}wall.mp4`); loop.currentTime = wall.start; }
       loop.play().then(next).catch(() => {});
     }, { threshold: 0.1 }).observe(grid);
   }
@@ -193,7 +194,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   }
 
   async function load(id) {
-    if (!cache.has(id)) cache.set(id, fetch(`${DATA}${id}.json`).then((r) => r.json()));
+    if (!cache.has(id)) cache.set(id, fetch(fileAt(`${DATA}${id}.json`)).then((r) => r.json()));
     return cache.get(id);
   }
 
@@ -212,8 +213,8 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     sim.parentElement.style.setProperty("--ar", `${bw} / ${bh}`);
     realName.textContent = d.env === "Real robot" ? "Real robot" : `Robot in ${d.env}`;
     planCard(d);
-    video.poster = `${MEDIA}${id}_first.webp`;
-    video.src = `${MEDIA}${d.video}`;
+    video.poster = fileAt(`${MEDIA}${id}_first.webp`);
+    video.src = fileAt(`${MEDIA}${d.video}`);
     video.playbackRate = state.rate;
     cancelHolds();
     dir.last = -1;
@@ -334,7 +335,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // its sandbox (`pictures: false`, scripts/export_episodes.py) keeps the plan there, each subtask ticked when it is done.
   function planCard(d) {
     card.innerHTML = `<div class="tc-plan"><p>The plan: ${d.items.length} subtasks, each checked</p><ol>${d.items.map((it, i) => `<li><i>${i + 1}</i><span>${esc(it.text)}</span></li>`).join("")}</ol></div>`
-      + `<div class="tc-build"><img src="assets/media/mascots/reconstructor.webp" alt="" width="120" height="120"><p>The Reconstructor builds the sandbox</p></div>`;
+      + `<div class="tc-build"><img src="${fileAt("assets/media/mascots/reconstructor.webp")}" alt="" width="120" height="120"><p>The Reconstructor builds the sandbox</p></div>`;
     card.classList.toggle("is-many", d.items.length > 4);
     card.classList.toggle("is-some", d.items.length > 4 && d.items.length < 7);
     nowLine.innerHTML = d.items.map((it, i) => `<span><b>Subtask ${i + 1} of ${d.items.length}</b> ${esc(it.text)}</span>`).join("");
@@ -471,7 +472,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (!r || !r.img) { sim.removeAttribute("src"); sim.alt = ""; return; }     // before the first program its card is shown
     sim.classList.add("is-swapping");
     const next = new Image();
-    next.src = `${MEDIA}${r.img}`;
+    next.src = fileAt(`${MEDIA}${r.img}`);
     next.decode().catch(() => {}).finally(() => {
       if (state.data.runs[state.run] !== r) return;
       sim.src = next.src;

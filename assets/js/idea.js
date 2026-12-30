@@ -4,11 +4,12 @@
 // order they happened: programs fail and nothing real moves (isolated), a program meets the conditions (checkable), the
 // robot runs it (faithful). It plays while it is in view; a word plays its part; under reduced motion it stands on the
 // last frame of the part picked.
+import { fileAt } from "./files.js";
 
 const PARTS = ["isolated", "checkable", "faithful"];
 
 export async function initIdea(root, { reducedMotion = false } = {}) {
-  const data = await (await fetch("assets/data/real.json")).json();
+  const data = await (await fetch(fileAt("assets/data/real.json"))).json();
   const [real, sim] = root.querySelectorAll("canvas");
   const steps = PARTS.map((p) => root.querySelector(`[data-part="${p}"]`));
   const realTag = root.querySelector("[data-idea-real]"), simTag = root.querySelector("[data-idea-sim]");
@@ -54,7 +55,7 @@ export async function initIdea(root, { reducedMotion = false } = {}) {
   video.addEventListener("seeked", tick);
   video.addEventListener("loadeddata", tick);
 
-  const load = () => { if (!video.src) { video.preload = "auto"; video.src = "assets/media/real/pair.mp4"; } };
+  const load = () => { if (!video.src) { video.preload = "auto"; video.src = fileAt("assets/media/real/pair.mp4"); } };
   const label = () => {
     pause.setAttribute("aria-pressed", String(!stopped));
     pause.querySelector(".visually-hidden").textContent = stopped ? "Play" : "Pause";

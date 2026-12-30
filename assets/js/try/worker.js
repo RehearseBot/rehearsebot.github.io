@@ -1,16 +1,16 @@
 // The physics, off the page's own thread: MuJoCo and the two worlds. "start" loads them; "run" takes a side and the settings
 // and answers with every body's pose at 50 frames a second and the verdict. A run is worked out at once and then played.
-import loadMujoco from "../../../vendor/mujoco/mujoco.js";
-import { unpacked } from "../mesh-file.js";
-import { World, writeProgram } from "./program.js";
+import loadMujoco from "../../../vendor/mujoco/mujoco.js?v=ba38ad44";
+import { unpacked } from "../mesh-file.js?v=ba38ad44";
+import { World, writeProgram } from "./program.js?v=ba38ad44";
 
-const DATA = new URL("../../data/try/", import.meta.url), worlds = {};
+const file = (path) => new URL(`../../../${path}${self.location.search}`, import.meta.url), worlds = {};   // each by its content, as the worker itself (files.js)
 
 async function start() {
   const [wasm, things, ...models] = await Promise.all([
-    unpacked(new URL("../../../vendor/mujoco/mujoco.wasm.gz", import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL("things.json", DATA)).then((r) => { if (!r.ok) throw new Error(`things.json: ${r.status}`); return r.json(); }),
-    ...["sandbox", "libero"].map((side) => unpacked(new URL(`${side}.xml.gz`, DATA)).then((r) => r.text())),
+    unpacked(file("vendor/mujoco/mujoco.wasm.gz")).then((r) => r.arrayBuffer()),
+    fetch(file("assets/data/try/things.json")).then((r) => { if (!r.ok) throw new Error(`things.json: ${r.status}`); return r.json(); }),
+    ...["sandbox", "libero"].map((side) => unpacked(file(`assets/data/try/${side}.xml.gz`)).then((r) => r.text())),
   ]);
   const mj = await loadMujoco({ wasmBinary: wasm });
   const about = {};

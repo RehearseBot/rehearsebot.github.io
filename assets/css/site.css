@@ -328,7 +328,7 @@ body { position: relative; }
   transform: rotateX(62deg); transform-origin: 50% 0; overflow: hidden; }
 .hero-end-bg .floor-strip { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ah)); bottom: 0;
   animation: floor-glide 48s linear infinite paused; will-change: transform; }
-.is-late .hero-end-bg .floor-strip { background: url("../media/hero/floor_atlas.webp") 50% 0 / var(--aw) var(--ah) repeat; }
+.is-late .hero-end-bg .floor-strip { background: url("../media/hero/floor_atlas.webp?v=c18f7bad") 50% 0 / var(--aw) var(--ah) repeat; }
 .hero-stage:not(.is-gone) .hero-end-bg.is-on .floor-strip { animation-play-state: running; }
 @keyframes floor-glide { to { transform: translate3d(0, var(--ah), 0); } }
 @media (max-width: 760px) {
@@ -1304,8 +1304,8 @@ a.pill:hover { border-color: var(--ink-3); }
 .idea-pane.is-real { border-radius: 16px 4px 4px 16px; } .idea-pane.is-sim { border-radius: 4px 16px 16px 4px; }
 .idea-pane canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background-size: cover; }
 /* the first pictures are asked for as the reader comes near (main.js): the opening gets the connection first */
-.idea.is-near .is-real canvas { background-image: url("../media/real/pair_real.webp"); }
-.idea.is-near .is-sim canvas { background-image: url("../media/real/pair_sandbox.webp"); }
+.idea.is-near .is-real canvas { background-image: url("../media/real/pair_real.webp?v=89184208"); }
+.idea.is-near .is-sim canvas { background-image: url("../media/real/pair_sandbox.webp?v=89184208"); }
 .idea-pane figcaption { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 8px; background: rgba(5, 8, 12, 0.78); font-family: var(--display); font-size: 14px; color: #c9d4df; }
 .idea-pane figcaption b { margin-right: 5px; font-weight: 650; }
 .idea-pane.is-real b { color: var(--act); } .idea-pane.is-sim b { color: var(--twin); }

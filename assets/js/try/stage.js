@@ -1,16 +1,17 @@
 // The demo's stage: one canvas over the whole window that holds two worlds, the sandbox and the real side, seen from one camera.
 // While a grasp is set the sandbox has all of it; a release slides the real side in. Things are chosen in the scene, and the
 // blue hand is moved and turned there. Drawn only when something changed.
+import { fileAt } from "../files.js";
 import * as THREE from "three";
 import { readMesh } from "../mesh-file.js";
 
-const DATA = new URL("../../data/try/", import.meta.url), FOV = 34, CREASE = 0.6;
+const file = (name) => new URL(fileAt(`assets/data/try/${name}`), new URL("../../../", import.meta.url)).href, FOV = 34, CREASE = 0.6;
 const BLUE = 0x3aa0f5, ORANGE = 0xf08a2c, RED = 0xd8271c;
 const FLOOR = -0.34;            // metres: the ground under the table's top
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
 
 async function loadSet(name, meta) {
-  const [{ position, uv, index }, map] = await Promise.all([readMesh(new URL(`${name}.bin`, DATA), meta), new THREE.TextureLoader().loadAsync(new URL(`${name}.webp`, DATA).href)]);
+  const [{ position, uv, index }, map] = await Promise.all([readMesh(file(`${name}.bin`), meta), new THREE.TextureLoader().loadAsync(file(`${name}.webp`))]);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const shapes = {};
@@ -51,7 +52,7 @@ function ground(side) {
 }
 
 export async function createStage(canvas, about, { reducedMotion = false } = {}) {
-  const listed = await fetch(new URL("parts.json", DATA)).then((r) => { if (!r.ok) throw new Error(`parts.json: ${r.status}`); return r.json(); });
+  const listed = await fetch(file("parts.json")).then((r) => { if (!r.ok) throw new Error(`parts.json: ${r.status}`); return r.json(); });
   const [arm, ...both] = await Promise.all(["panda", "sandbox", "libero"].map((n) => loadSet(n, listed[n]))), sets = { sandbox: both[0], libero: both[1] };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;

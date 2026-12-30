@@ -6,10 +6,11 @@
   <title>RehearseBot demo: rehearse a grasp, then release it</title>
   <meta name="description" content="Set a robot's grasp, rehearse it in RehearseBot's sandbox and release it, live in your browser.">
   <meta name="theme-color" content="#f5f9fb">
-  <link rel="icon" href="../assets/media/mascots/rehearsebot.webp">
+  <link rel="icon" href="../assets/media/mascots/rehearsebot.webp?v=475e3842">
   <link rel="stylesheet" href="../assets/css/fonts.css?v=3eb09899">
   <link rel="stylesheet" href="../assets/css/demo.css?v=9621c888">
-  <script type="importmap">{"imports":{"three":"../vendor/three/three.min.js?v=186.3","../assets/js/demo.js":"../assets/js/demo.js?v=e3e517e5","../assets/js/episodes.js":"../assets/js/episodes.js?v=46f8a5f6","../assets/js/film.js":"../assets/js/film.js?v=f5b0cfc9","../assets/js/fx.js":"../assets/js/fx.js?v=9bf9af02","../assets/js/grid.js":"../assets/js/grid.js?v=6e74eb1a","../assets/js/hero.js":"../assets/js/hero.js?v=ceec3918","../assets/js/idea.js":"../assets/js/idea.js?v=53a95556","../assets/js/lens.js":"../assets/js/lens.js?v=dbb2d101","../assets/js/loopviz.js":"../assets/js/loopviz.js?v=b3cd9b9c","../assets/js/main.js":"../assets/js/main.js?v=6502bb4e","../assets/js/mesh-file.js":"../assets/js/mesh-file.js?v=21521523","../assets/js/rail.js":"../assets/js/rail.js?v=e9371895","../assets/js/real-scenes.js":"../assets/js/real-scenes.js?v=2dc9d73f","../assets/js/recon-model.js":"../assets/js/recon-model.js?v=60705fa4","../assets/js/recon-scores.js":"../assets/js/recon-scores.js?v=25ff0e5a","../assets/js/recon-stage.js":"../assets/js/recon-stage.js?v=85412ae7","../assets/js/replays.js":"../assets/js/replays.js?v=6389d3ac","../assets/js/results.js":"../assets/js/results.js?v=3bc11a2c","../assets/js/sandbox.js":"../assets/js/sandbox.js?v=cbe6391d","../assets/js/try/program.js":"../assets/js/try/program.js?v=2674fb32","../assets/js/try/stage.js":"../assets/js/try/stage.js?v=dde3c982","../assets/js/try/worker.js":"../assets/js/try/worker.js?v=4ce5f735"}}</script>
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.min.js?v=186.3","../assets/js/demo.js":"../assets/js/demo.js?v=37a37c6a","../assets/js/episodes.js":"../assets/js/episodes.js?v=cbd673af","../assets/js/files.js":"../assets/js/files.js?v=4c78237a","../assets/js/film.js":"../assets/js/film.js?v=f5b0cfc9","../assets/js/fx.js":"../assets/js/fx.js?v=9bf9af02","../assets/js/grid.js":"../assets/js/grid.js?v=6e74eb1a","../assets/js/hero.js":"../assets/js/hero.js?v=3fdf98ce","../assets/js/idea.js":"../assets/js/idea.js?v=e40888c0","../assets/js/lens.js":"../assets/js/lens.js?v=dbb2d101","../assets/js/loopviz.js":"../assets/js/loopviz.js?v=152ee617","../assets/js/main.js":"../assets/js/main.js?v=3a5ab450","../assets/js/mesh-file.js":"../assets/js/mesh-file.js?v=21521523","../assets/js/rail.js":"../assets/js/rail.js?v=9754988e","../assets/js/real-scenes.js":"../assets/js/real-scenes.js?v=2c6eda66","../assets/js/recon-model.js":"../assets/js/recon-model.js?v=c681db3f","../assets/js/recon-scores.js":"../assets/js/recon-scores.js?v=25ff0e5a","../assets/js/recon-stage.js":"../assets/js/recon-stage.js?v=227a57b8","../assets/js/replays.js":"../assets/js/replays.js?v=78dfba5c","../assets/js/results.js":"../assets/js/results.js?v=0ec395dc","../assets/js/sandbox.js":"../assets/js/sandbox.js?v=46c1a810","../assets/js/try/program.js":"../assets/js/try/program.js?v=2674fb32","../assets/js/try/stage.js":"../assets/js/try/stage.js?v=6aacb7c2","../assets/js/try/worker.js":"../assets/js/try/worker.js?v=395a3912"}}</script>
+  <script type="application/json" data-files>{"assets/data/episodes":"e6420903","assets/data/real.json":"ec9d1c13","assets/data/recon30":"0242c585","assets/data/recon30.json":"ebf7575c","assets/data/recon_real":"ce703c78","assets/data/recon_real.json":"898e54e7","assets/data/replays.json":"ff34817e","assets/data/suite.json":"b13b8599","assets/data/try":"a426ee4a","assets/media/episodes":"5dccf1d9","assets/media/hero":"c18f7bad","assets/media/mascots":"475e3842","assets/media/real":"89184208","assets/media/recon30":"61e59452","assets/media/recon_real":"bb3cde03","assets/media/replays":"26a7834e","assets/media/results":"9d5070d2","assets/media/try":"5073c09a","assets/media/video":"ca8b62e3","assets/js/try":"ba38ad44"}</script>
 </head>
 <body>
   <main class="d" data-demo data-phase="loading">
@@ -29,13 +30,13 @@
     <ol class="d-tries" data-d-tries aria-label="Rehearsals so far"></ol>
 
     <div class="d-corner">
-      <a class="d-home" href="../index.html#sandbox"><img src="../assets/media/mascots/rehearsebot.webp" alt="" width="26" height="26">RehearseBot</a>
+      <a class="d-home" href="../index.html#sandbox"><img src="../assets/media/mascots/rehearsebot.webp?v=475e3842" alt="" width="26" height="26">RehearseBot</a>
       <button type="button" class="d-round" data-d-about aria-expanded="false" aria-controls="about" aria-label="About this demo">?</button>
     </div>
     <div class="d-about" id="about" data-d-about-text hidden>
       <p>Both sides are simulated live in your browser and played at twice the speed. LIBERO, a simulated benchmark, stands in for the real robot.</p>
       <p>“Find a grasp” tries small changes one after another. In RehearseBot, an agent writes and revises the program.</p>
-      <p><a href="../assets/data/try/CREDITS.txt">Models and licences</a></p>
+      <p><a href="../assets/data/try/CREDITS.txt?v=a426ee4a">Models and licences</a></p>
     </div>
 
     <section class="d-code" aria-label="The robot's program"><h2>Program</h2><pre data-d-code></pre></section>
@@ -57,9 +58,9 @@
     </div>
     <p class="d-name" data-d-name aria-hidden="true"></p>
 
-    <div class="d-load" data-d-load><img src="../assets/media/mascots/rehearsebot.webp" alt="" width="76" height="76"><p data-d-load-say>Setting up the sandbox</p><i></i><button type="button" data-d-again hidden>Try again</button></div>
+    <div class="d-load" data-d-load><img src="../assets/media/mascots/rehearsebot.webp?v=475e3842" alt="" width="76" height="76"><p data-d-load-say>Setting up the sandbox</p><i></i><button type="button" data-d-again hidden>Try again</button></div>
     <noscript><p class="d-none">This demo runs in your browser and needs JavaScript. <a href="../index.html">Back to RehearseBot</a></p></noscript>
   </main>
-  <script type="module" src="../assets/js/demo.js?v=e3e517e5"></script>
+  <script type="module" src="../assets/js/demo.js?v=37a37c6a"></script>
 </body>
 </html>

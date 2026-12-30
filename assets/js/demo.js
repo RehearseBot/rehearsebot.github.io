@@ -1,6 +1,7 @@
 // The demo (demo/index.html): a visitor sets a grasp in RehearseBot's reconstruction of a LIBERO scene, rehearses it there as
 // often as they like and releases it once into LIBERO's own scene. The physics of both is worked out in the browser
 // (try/worker.js), the program is the one shown (try/program.js), and the window is one stage (try/stage.js).
+import { fileAt } from "./files.js";
 import { FIRST, LIMITS, THINGS, writeProgram } from "./try/program.js";
 
 const RATE = 2, QUICK = 9;       // how fast a run is played, and how fast the ones that "Find a grasp" tries
@@ -41,7 +42,7 @@ const waiting = new Map();
 function open() {
   worker?.terminate();
   waiting.clear();
-  worker = new Worker(new URL("./try/worker.js", import.meta.url), { type: "module" });
+  worker = new Worker(new URL(fileAt("assets/js/try/worker.js"), new URL("../../", import.meta.url)), { type: "module" });
   worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); if (data.error) w?.no(new Error(data.error)); else w?.ok(data.answer); };
   worker.onerror = (e) => { for (const w of waiting.values()) w.no(new Error(e.message || "the worker stopped")); waiting.clear(); };
 }

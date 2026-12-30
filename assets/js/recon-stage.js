@@ -1,6 +1,7 @@
 // A photo and one reconstruction under a seam, drawn through the same camera; dragging the scene itself, or its button, turns
 // that reconstruction in 3D (recon-model.js), from the photo's camera on. The thirty scenes (sandbox.js) and the real robot's
 // (real-scenes.js) each have one. `folder` is where the scenes' files lie, under assets/data and assets/media.
+import { fileAt } from "./files.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -8,7 +9,7 @@ export function createStage(root, { folder, reducedMotion = false, says }) {
   const $ = (name) => root.querySelector(`[data-sbx-${name}]`);
   const stage = $("stage"), photo = $("photo"), picture = $("picture"), range = $("seam"), canvas = $("canvas");
   const drawers = $("drawers"), toggle = $("turn"), label = $("turn-label"), hint = $("hint"), tags = { photo: $("photo-tag"), method: $("method-tag") };
-  const media = (s, file) => `assets/media/${folder}/${s.id}/${file}.webp`;
+  const media = (s, file) => fileAt(`assets/media/${folder}/${s.id}/${file}.webp`);
   const can3d = "DecompressionStream" in window;
   let scene = null, method = "ours", turned = false;
   const built = () => Boolean(scene?.built[method]);

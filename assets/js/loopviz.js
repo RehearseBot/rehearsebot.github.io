@@ -1,5 +1,6 @@
 // The loop at a glance, beside the abstract: six moments of one subtask, from the film at the top. It steps on its own
 // while on screen; a moment's name jumps there.
+import { fileAt } from "./files.js";
 
 const STEPS = [
   { img: "loop_0", chip: "(always (upright ?b))", text: "The Planner writes the task as formal conditions: the goal, and what must never happen." },
@@ -16,7 +17,7 @@ export function initLoopViz(root, { reducedMotion }) {
   const chip = root.querySelector("[data-lv-chip]");
   const cap = root.querySelector("[data-lv-caption]");
   const buttons = [...root.querySelectorAll("[data-lv-steps] button")];
-  const src = (k) => `assets/media/hero/${STEPS[k].img}.webp`;
+  const src = (k) => fileAt(`assets/media/hero/${STEPS[k].img}.webp`);
   STEPS.forEach((_, k) => { const i = new Image(); i.src = src(k); });
   let at = 0, t0 = 0, raf = 0, visible = false;
 

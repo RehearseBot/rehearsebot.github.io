@@ -1,13 +1,14 @@
 // The physical sandbox: thirty start scenes, each rebuilt by RehearseBot and by four other methods (assets/data/recon30.json,
 // scripts/recon30/). The photo and one reconstruction lie under a seam and turn in 3D (recon-stage.js). The methods' names,
 // what each is given and their scores come from the page's own table, drawn beside the scene (recon-scores.js).
+import { fileAt } from "./files.js";
 import { initScores } from "./recon-scores.js";
 import { createStage } from "./recon-stage.js";
 
-const media = (scene, file) => `assets/media/recon30/${scene.id}/${file}.webp`;
+const media = (scene, file) => fileAt(`assets/media/recon30/${scene.id}/${file}.webp`);
 
 export async function initSandbox(root, { reducedMotion = false } = {}) {
-  const scenes = (await fetch("assets/data/recon30.json").then((r) => r.json())).scenes;
+  const scenes = (await fetch(fileAt("assets/data/recon30.json")).then((r) => r.json())).scenes;
   const byId = new Map(scenes.map((s) => [s.id, s]));
   const state = { scene: scenes[0].id, method: "ours", get turned() { return stage.turned; } };
   const $ = (name) => root.querySelector(`[data-sbx-${name}]`);
