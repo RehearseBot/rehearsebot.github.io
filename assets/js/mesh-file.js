@@ -24,13 +24,35 @@ export async function unpacked(url) {
   return new Response(r.body.pipeThrough(new DecompressionStream("gzip")));
 }
 
-// Loose grains: where each lies, and its colour in its light.
-export async function readGrains(url, meta) {
-  const raw = new Uint8Array(await (await unpacked(url)).arrayBuffer()), n = meta.count;
-  const position = new Float32Array(3 * n), colour = new Uint8Array(3 * n);
-  sums(raw, 0, 3, n, (i, v, c) => { position[i] = meta.low[c] + v * STEP; });
-  for (let c = 0; c < 3; c++) for (let r = 0; r < n; r++) colour[3 * r + c] = raw[12 * n + c * n + r];
-  return { position, colour };
+// Beans: where each lies, how it is turned and the light on its 42 corners. Each is an ellipsoid of one size and colour:
+// two ends of its long axis and five rings of eight corners between them (`beans` in scripts/recon30/things.py).
+export async function readBeans(url, meta) {
+  const raw = new Uint8Array(await (await unpacked(url)).arrayBuffer()), n = meta.count, unit = [[1, 0, 0]], sides = [];
+  for (let a = 1; a < 6; a++) for (let b = 0; b < 8; b++) unit.push([Math.cos(a * Math.PI / 6), Math.sin(a * Math.PI / 6) * Math.cos(b * Math.PI / 4), Math.sin(a * Math.PI / 6) * Math.sin(b * Math.PI / 4)]);
+  unit.push([-1, 0, 0]);
+  for (let k = 0; k < 8; k++) {
+    const m = (k + 1) % 8;
+    sides.push(0, 1 + k, 1 + m, 41, 33 + m, 33 + k);
+    for (let r = 1; r < 33; r += 8) sides.push(r + k, r + 8 + k, r + 8 + m, r + k, r + 8 + m, r + m);
+  }
+  const at = new Float32Array(3 * n), signed = new Int8Array(raw.buffer, 12 * n, 4 * n), C = unit.length;
+  sums(raw, 0, 3, n, (i, v, c) => { at[i] = meta.low[c] + v * STEP; });
+  const position = new Float32Array(3 * C * n), colour = new Uint8Array(3 * C * n), index = new Uint32Array(sides.length * n);
+  const own = meta.colour.map((v) => v ** 2.2);
+  for (let i = 0; i < n; i++) {
+    let [w, x, y, z] = [0, 1, 2, 3].map((c) => signed[c * n + i]);
+    const long = Math.hypot(w, x, y, z);
+    w /= long; x /= long; y /= long; z /= long;
+    for (let c = 0; c < C; c++) {
+      const p = unit[c].map((v, k) => v * meta.size[k]), o = 3 * (C * i + c), light = (raw[16 * n + c * n + i] / 255) ** 2.2;
+      position[o] = at[3 * i] + (1 - 2 * (y * y + z * z)) * p[0] + 2 * (x * y - w * z) * p[1] + 2 * (x * z + w * y) * p[2];
+      position[o + 1] = at[3 * i + 1] + 2 * (x * y + w * z) * p[0] + (1 - 2 * (x * x + z * z)) * p[1] + 2 * (y * z - w * x) * p[2];
+      position[o + 2] = at[3 * i + 2] + 2 * (x * z - w * y) * p[0] + 2 * (y * z + w * x) * p[1] + (1 - 2 * (x * x + y * y)) * p[2];
+      for (let k = 0; k < 3; k++) colour[o + k] = 255 * (own[k] * light) ** (1 / 2.2);
+    }
+    index.set(sides.map((s) => s + C * i), sides.length * i);
+  }
+  return { position, colour, index };
 }
 
 export async function readMesh(url, meta) {

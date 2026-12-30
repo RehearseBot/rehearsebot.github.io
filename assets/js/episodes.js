@@ -89,12 +89,15 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
   // each with a clip of its own and a thin line in as many parts as the run has subtasks, filled as it plays.
   const wall = await (await fetch(fileAt(`${DATA}wall.json`))).json();
   const [tw, th] = wall.tile;
-  const count = (env) => tasks.filter((t) => t.env === env).length;
+  // The cabinet run has no tile: it leads the gallery with a film of its own (lead.js), whose button opens its replay here.
+  const openers = [...root.querySelectorAll("[data-th-open]")], lead = openers[0]?.dataset.thOpen;
+  const onWall = tasks.filter((t) => t.slug !== lead);
+  const count = (env) => onWall.filter((t) => t.env === env).length;
   const pick = document.createElement("div");
   pick.className = "seg wall-pick";
   pick.setAttribute("role", "group");
   pick.setAttribute("aria-label", "Benchmark");
-  pick.innerHTML = [["", "All", tasks.length], ...[...new Set(tasks.map((t) => t.env))].map((e) => [e, e, count(e)])]
+  pick.innerHTML = [["", "All", onWall.length], ...[...new Set(onWall.map((t) => t.env))].map((e) => [e, e, count(e)])]
     .map(([v, name, k]) => `<button type="button" data-env="${esc(v)}" aria-pressed="${!v}">${esc(name)} <small>${k}</small></button>`).join("");
   const grid = document.createElement("div");
   grid.className = "wall-tiles";
@@ -190,6 +193,7 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
     }
+    if (t.slug === lead) tileEls()[0].tabIndex = 0;      // no tile is picked: the wall is entered at its first
     return selectEpisode(demo(t).id, { play });
   }
 
@@ -601,14 +605,13 @@ export async function initTheatre(root, { reducedMotion = false } = {}) {
     if (dir.on) thawHold(); else if (video.paused && !atEnd()) startPlayback();
   }, { threshold: 0.2 }).observe(player);
 
-  const start = tasks.find((t) => t.env === "Real robot") || tasks[0];
+  const start = tasks.find((t) => t.slug === lead) || tasks[0];
   await selectTask(start.slug);
-  return {
-    select(slug) {
-      showReplay();
-      state.userPaused = false;
-      return selectTask(slug, { play: true });
-    },
-    state,
+  const select = (slug) => {
+    showReplay();
+    state.userPaused = false;
+    return selectTask(slug, { play: true });
   };
+  for (const b of openers) b.addEventListener("click", () => select(b.dataset.thOpen));
+  return { select, state };
 }

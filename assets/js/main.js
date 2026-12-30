@@ -38,6 +38,7 @@ const start = (sel, file, method, margin) => {
 })();
 start("[data-loopviz]", "./loopviz.js", "initLoopViz");
 start("[data-idea]", "./idea.js", "initIdea");
+start("[data-lead]", "./lead.js", "initLead");
 start("[data-rsc]", "./real-scenes.js", "initRealScenes");
 start("[data-sbx]", "./sandbox.js", "initSandbox");
 start("[data-rpl]", "./replays.js", "initReplays");

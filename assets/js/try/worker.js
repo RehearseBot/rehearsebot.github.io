@@ -1,8 +1,8 @@
 // The physics, off the page's own thread: MuJoCo and the two worlds. "start" loads them; "run" takes a side and the settings
 // and answers with every body's pose at 50 frames a second and the verdict. A run is worked out at once and then played.
-import loadMujoco from "../../../vendor/mujoco/mujoco.js?v=ba38ad44";
-import { unpacked } from "../mesh-file.js?v=ba38ad44";
-import { World, writeProgram } from "./program.js?v=ba38ad44";
+import loadMujoco from "../../../vendor/mujoco/mujoco.js?v=735a39b5";
+import { unpacked } from "../mesh-file.js?v=735a39b5";
+import { World, writeProgram } from "./program.js?v=735a39b5";
 
 const file = (path) => new URL(`../../../${path}${self.location.search}`, import.meta.url), worlds = {};   // each by its content, as the worker itself (files.js)
 

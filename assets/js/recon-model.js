@@ -3,7 +3,7 @@
 // Drawn only when something changed.
 import { fileAt } from "./files.js";
 import * as THREE from "three";
-import { readGrains, readMesh } from "./mesh-file.js";
+import { readBeans, readMesh } from "./mesh-file.js";
 
 const KEPT = 6;                 // models held on the graphics card
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -20,24 +20,11 @@ const surface = (map, side) => new THREE.ShaderMaterial({
     }`,
 });
 
-// Loose grains, each a ball: a point as large as the ball looks from here, its upper side lighter than its lower one. The
-// light among them is in their colours.
-const balls = (radius) => new THREE.ShaderMaterial({
-  glslVersion: "300 es", uniforms: { radius: { value: radius }, high: { value: 1 } },
-  vertexShader: `uniform float radius, high; in vec3 colour; out vec3 own; flat out vec3 at; flat out float size;
-    void main() {
-      own = pow(colour, vec3(2.2)); vec4 p = modelViewMatrix * vec4(position, 1.0); at = p.xyz;
-      gl_Position = projectionMatrix * p; gl_PointSize = size = max(1.5, radius * projectionMatrix[1][1] * high / gl_Position.w);
-    }`,
-  fragmentShader: `uniform float radius; uniform mat4 projectionMatrix; in vec3 own; flat in vec3 at; flat in float size; out vec4 shown;
-    void main() {
-      vec2 p = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y) * 2.0 - 1.0; float rr = dot(p, p);
-      if (rr > 1.0 + 1.0 / size) discard;
-      vec3 n = vec3(p, sqrt(max(0.0, 1.0 - rr))); vec4 there = projectionMatrix * vec4(at + n * radius, 1.0);
-      gl_FragDepth = 0.5 + 0.5 * there.z / there.w;
-      float up = dot(n, (viewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
-      shown = vec4(pow(own * mix(0.3, 1.0, smoothstep(-0.6, 0.9, up)), vec3(1.0 / 2.2)), 1.0);
-    }`,
+// Beans, their light already in their corners' colours.
+const beans = () => new THREE.ShaderMaterial({
+  glslVersion: "300 es",
+  vertexShader: "in vec3 colour; out vec3 own; void main() { own = colour; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "in vec3 own; out vec4 shown; void main() { shown = vec4(own, 1.0); }",
 });
 
 export function createViewer(canvas, { folder = "recon30", reducedMotion = false, onHome } = {}) {
@@ -52,7 +39,7 @@ export function createViewer(canvas, { folder = "recon30", reducedMotion = false
 
   async function read(scene, method) {
     const base = `assets/data/${folder}/${scene.id}/${method}`, meta = scene.built[method];
-    const [{ position, uv, index }, map, loose] = await Promise.all([readMesh(fileAt(`${base}.bin`), meta), loader.loadAsync(fileAt(`${base}.webp`)), meta.grains && readGrains(fileAt(`${base}_grains.bin`), meta.grains)]);
+    const [{ position, uv, index }, map, loose] = await Promise.all([readMesh(fileAt(`${base}.bin`), meta), loader.loadAsync(fileAt(`${base}.webp`)), meta.grains && readBeans(fileAt(`${base}_grains.bin`), meta.grains)]);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(position, 3));
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
@@ -72,12 +59,12 @@ export function createViewer(canvas, { folder = "recon30", reducedMotion = false
       model.add(held);
     }
     if (loose) {
-      const heap = new THREE.BufferGeometry(), points = new THREE.Points(heap, balls(meta.grains.radius));
+      const heap = new THREE.BufferGeometry(), one = beans();
       heap.setAttribute("position", new THREE.BufferAttribute(loose.position, 3));
       heap.setAttribute("colour", new THREE.BufferAttribute(loose.colour, 3, true));
-      points.onBeforeRender = (r) => { points.material.uniforms.high.value = r.domElement.height; };
-      own.push(heap, points.material);
-      model.add(points);
+      heap.setIndex(new THREE.BufferAttribute(loose.index, 1));
+      own.push(heap, one);
+      model.add(Object.assign(new THREE.Mesh(heap, one), { frustumCulled: false }));
     }
     model.free = () => { for (const x of [...own, map, front, back]) x.dispose(); };
     return model;
@@ -138,12 +125,14 @@ export function createViewer(canvas, { folder = "recon30", reducedMotion = false
     const left = Math.max(Math.abs(goal.az - now.az), Math.abs(goal.el - now.el), Math.abs(goal.open - now.open));
     if (left < 1e-3) Object.assign(now, goal);
     if (view) {
-      // a scene with much around its photo (`stand`): the camera steps back and looks higher as the view leaves the photo's
-      const { middle: m } = view, x = Math.min(1, Math.hypot(now.az, now.el) / 0.7), away = x * x * (3 - 2 * x);
-      camera.matrix.makeTranslation(m.x, m.y, m.z + away * view.up)
+      // a scene with much around its photo (`stand`): the camera steps back and looks higher as the view leaves the photo's;
+      // and with drawers (`near`): it comes close to them as they open
+      const near = view.scene.near, m = near ? view.middle.clone().lerp(new THREE.Vector3(...near.at), now.open) : view.middle, back = near ? view.back + (near.back - view.back) * now.open : view.back;
+      const x = Math.min(1, Math.hypot(now.az, now.el) / 0.7), away = x * x * (3 - 2 * x);
+      camera.matrix.makeTranslation(m.x, m.y, m.z + away * view.up * (1 - (near ? now.open : 0)))
         .multiply(step.makeRotationZ(now.az)).multiply(step.makeRotationAxis(view.right, -now.el))
         .multiply(step.makeTranslation(-m.x, -m.y, -m.z)).multiply(view.pose)
-        .multiply(step.makeTranslation(0, 0, away * (view.back - 1) * view.scene.depth));
+        .multiply(step.makeTranslation(0, 0, away * (back - 1) * view.scene.depth));
       camera.matrixWorld.copy(camera.matrix);
       camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
       renderer.render(world, camera);
